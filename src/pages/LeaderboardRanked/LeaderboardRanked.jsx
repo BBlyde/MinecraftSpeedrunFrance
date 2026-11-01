@@ -37,6 +37,7 @@ const LeaderboardRanked = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const season = parseInt(searchParams.get('season') || CURRENT_SEASON, 10)
+  const hasLcqQualification = season === CURRENT_SEASON - 1 || season === CURRENT_SEASON
 
   const BACKEND_API_URL = 'https://back.mcsr-game.com/leaderboard'
 
@@ -61,9 +62,9 @@ const LeaderboardRanked = () => {
         lcqQualified: false,
       }))
 
-      // Only compute LCQ qualification for the current season, waiting for every
-      // per-runner check before the leaderboard is shown
-      if (Number(season) === CURRENT_SEASON - 1) {
+      // Compute LCQ qualification for the current and previous seasons, waiting
+      // for every per-runner check before the leaderboard is shown.
+      if (hasLcqQualification) {
         const topLcqPlayers = nextPlayers.filter((player) => Number(player.placement) <= TOP_LCQ_PLAYERS_COUNT)
         const lcqChecks = await Promise.allSettled(
           topLcqPlayers.map(async (player) => {
@@ -267,7 +268,7 @@ const LeaderboardRanked = () => {
             >&gt;</button>
           </h1>
           <span className="info">
-            {season === 10 || season === 11
+            {season === 10 || season === 11 || season === CURRENT_SEASON
               ? <>Détermine la qualification au <Link to={`/mrm?season=${season}`} className='info-link'>MSF Ranked Masters</Link></>
               : <>Mode de jeu <a href="https://mcsrranked.com/stats" target="_blank" rel="noopener noreferrer" className='info-link'>MCSR Ranked</a></>
               }
@@ -368,7 +369,7 @@ const LeaderboardRanked = () => {
                             </div>
                           </td>
                         </tr>
-                        {season === CURRENT_SEASON - 1 && player.placement === 12 && (
+                        {hasLcqQualification && player.placement === 12 && (
                           <tr className="qualification-threshold">
                             <td colSpan="3">
                               <div className="threshold-line">
