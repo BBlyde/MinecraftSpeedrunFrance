@@ -1,4 +1,4 @@
-﻿import { DRAFTOUT_WHITELIST } from '../../lib/draftoutWhitelist.js'
+import { DRAFTOUT_WHITELIST } from '../../lib/draftoutWhitelist.js'
 import { backendTargetUrl } from '../../lib/backendUrl.js'
 
 const BARE_UUID = /^[0-9a-f]{32}$/i

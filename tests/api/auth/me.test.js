@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import handler from '../../../api/auth/me.js'
 import { signPayload, COOKIE_SESSION } from '../../../lib/oauth.js'
 
