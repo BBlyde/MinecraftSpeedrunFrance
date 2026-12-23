@@ -1,6 +1,8 @@
 import { COOKIE_SESSION, cookieAttrs } from '../../lib/oauth.js'
 
 function siteOrigin(req) {
+  const configured = process.env.SITE_ORIGIN
+  if (configured) return configured.replace(/\/+$/, '')
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost'
   const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https')
   return `${proto}://${host}`

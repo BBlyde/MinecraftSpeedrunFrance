@@ -1,19 +1,20 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import './App.css'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import LeaderboardRsg from './pages/LeaderboardRsg'
-import LeaderboardRanked from './pages/LeaderboardRanked'
-import LeaderboardDraftout from './pages/LeaderboardDraftout'
-import LeaderboardSheet from './pages/LeaderboardSheet'
 import { getLeaderboardCategory } from './pages/leaderboardCategories'
-import Mrm from './pages/Mrm'
-import MrmPrediction from './pages/MrmPrediction'
-import Tournament from './pages/Tournament'
-import Admin from './pages/Admin/Admin'
+
+const LeaderboardRsg = lazy(() => import('./pages/LeaderboardRsg'))
+const LeaderboardRanked = lazy(() => import('./pages/LeaderboardRanked'))
+const LeaderboardDraftout = lazy(() => import('./pages/LeaderboardDraftout'))
+const LeaderboardSheet = lazy(() => import('./pages/LeaderboardSheet'))
+const Mrm = lazy(() => import('./pages/Mrm'))
+const MrmPrediction = lazy(() => import('./pages/MrmPrediction'))
+const Tournament = lazy(() => import('./pages/Tournament'))
+const Admin = lazy(() => import('./pages/Admin/Admin'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -114,6 +115,7 @@ function App() {
       <Seo />
       <Header />
       <main className="app-main">
+        <Suspense fallback={<div className="d-flex justify-content-center py-5 text-white-50">Chargement...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/leaderboard/1-16" element={<LeaderboardRsg />} />
@@ -131,6 +133,7 @@ function App() {
           <Route path="/admin/:template" element={<Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
       <Analytics />

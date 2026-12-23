@@ -27,7 +27,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js'],
+    files: ['api/**/*.js', 'lib/**/*.js', 'middleware.js'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node,

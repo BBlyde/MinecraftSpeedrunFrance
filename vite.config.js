@@ -12,5 +12,14 @@ export default defineConfig(({ mode }) => {
   return {
     envPrefix: ['VITE_'],
     plugins: [react(), devApiPlugin()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ['react', 'react-dom', 'react-router-dom', 'axios'],
+          },
+        },
+      },
+    },
   }
 })
