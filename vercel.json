@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
@@ -7,7 +7,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.discordapp.com https://msf.mcsr-game.com; connect-src 'self' wss://back.mcsr-game.com https://back.mcsr-game.com https://va.vercel-scripts.com https://vercel.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.discordapp.com https://msf.mcsr-game.com https://flagcdn.com; connect-src 'self' wss://back.mcsr-game.com https://back.mcsr-game.com https://docs.google.com https://va.vercel-scripts.com https://vercel.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
       ]
     }
   ],
