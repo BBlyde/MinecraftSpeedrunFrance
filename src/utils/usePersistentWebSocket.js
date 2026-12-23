@@ -12,7 +12,10 @@ const RETRY_MAX_MS = 30_000
  */
 export function usePersistentWebSocket(url, onMessage) {
   const onMessageRef = useRef(onMessage)
-  onMessageRef.current = onMessage
+
+  useEffect(() => {
+    onMessageRef.current = onMessage
+  }, [onMessage])
 
   useEffect(() => {
     let disposed = false

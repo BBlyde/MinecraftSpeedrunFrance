@@ -52,6 +52,7 @@ The development server starts the Vite frontend and the local API adapter togeth
 | `npm run build` | Create a production build |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint across the project |
+| `npm run test` | Run the Vitest unit tests |
 
 ## Configuration
 
@@ -67,8 +68,15 @@ Set the following environment variables when using authentication, administratio
 | `AUTH_JWT_SECRET` | Secret used to sign authentication tokens |
 | `DISCORD_ADMIN_IDS` | Comma-separated Discord IDs allowed to access admin actions |
 | `BACKEND_API_BASE_URL` | Optional backend URL; defaults to `https://back.mcsr-game.com` |
+| `SITE_ORIGIN` | Site origin used for OAuth redirects (e.g. `https://minecraftspeedrunfrance.fr`); falls back to the request Host header |
 
 Never commit secrets to the repository. Configure them through your local environment or your hosting provider's environment settings.
+
+### Security notes
+
+- `AUTH_JWT_SECRET` signs the `msf_discord_session` cookie and must be **identical** to `prediction.session.secret` on the MSF-Prediction backend, which validates the same cookie on prediction writes. Changing one side without the other silently breaks prediction authentication.
+- The admin MRM tracker stores its MCSR API key in the browser `localStorage` (opt-in "remember"). Acceptable for a trusted admin tool, but the key is exposed in case of XSS; avoid "remember" on shared machines.
+- Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, content-security-policy) are configured in `vercel.json`.
 
 ## Project structure
 

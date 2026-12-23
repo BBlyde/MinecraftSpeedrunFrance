@@ -25,86 +25,30 @@ import { discordAvatarUrl, discordDisplayName } from '../../../utils/discordUser
 import { predictionApiUrl } from '../../../utils/predictionApi'
 import { predictionPagePath } from '../predictionSeason'
 import PredictionAuthBanner from '../PredictionAuthBanner'
+import {
+  BracketScoredPlayerRow,
+  DEFAULT_FINISHED_STATE,
+  DEFAULT_HEAD,
+  DEFAULT_LOCK_STATE,
+  applyScoreDigitClick,
+  buildRankBandsForBaseline,
+  distanceToRankBand,
+  formatLockDateLabel,
+  matchLoserId,
+  mcHeadUrl,
+  minimalScoreFromWinnerPid,
+  normalizeFinishedState,
+  normalizeLockEntry,
+  parseSavedPairScore,
+  playerId,
+  reorderPairScoreForSlots,
+  resolveWinnerPid,
+  tryIncrementBoN,
+  winnerIdFromBracketSlots,
+  winnerPidFromBoNScores,
+} from '../predictionUi'
 
 const mrmPredictionApiUrl = predictionApiUrl('/prediction/mrm')
-
-const DEFAULT_HEAD = 'https://mc-heads.net/avatar/0385/64'
-const DEFAULT_LOCK_STATE = {
-  global: { locked: false, lockAt: null },
-  group1: { locked: false, lockAt: null },
-  group2: { locked: false, lockAt: null },
-  playoffs: { locked: false, lockAt: null },
-  semi1: { locked: false, lockAt: null },
-  semi2: { locked: false, lockAt: null },
-  thirdPlace: { locked: false, lockAt: null },
-  final: { locked: false, lockAt: null },
-  serverNow: null,
-}
-const DEFAULT_FINISHED_STATE = {
-  group1: false,
-  group2: false,
-  semi1: false,
-  semi2: false,
-  thirdPlace: false,
-  final: false,
-}
-
-function isoLockAtString(value) {
-  if (value == null) return null
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    return trimmed !== '' ? trimmed : null
-  }
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return new Date(value).toISOString()
-  }
-  if (typeof value === 'object' && value.$date != null) {
-    return isoLockAtString(value.$date)
-  }
-  return null
-}
-
-function isLockAtActive(lockAt, serverNowIso) {
-  if (!lockAt) return false
-  const lockMs = Date.parse(lockAt)
-  if (Number.isNaN(lockMs)) return false
-  const serverMs = serverNowIso ? Date.parse(serverNowIso) : Date.now()
-  return !Number.isNaN(serverMs) && serverMs >= lockMs
-}
-
-function normalizeLockEntry(rawLock, fallbackLocked = false, fallbackLockAt = null, serverNowIso = null) {
-  if (rawLock != null && typeof rawLock === 'object' && !Array.isArray(rawLock)) {
-    if (typeof rawLock.locked === 'boolean') {
-      const lockAt = isoLockAtString(rawLock.lockAt) ?? isoLockAtString(fallbackLockAt)
-      return {
-        locked: rawLock.locked === true || fallbackLocked === true,
-        lockAt,
-      }
-    }
-    const lockAt = isoLockAtString(rawLock.$date) ?? isoLockAtString(fallbackLockAt)
-    return {
-      locked: isLockAtActive(lockAt, serverNowIso) || fallbackLocked === true,
-      lockAt,
-    }
-  }
-  const lockAt = isoLockAtString(rawLock) ?? isoLockAtString(fallbackLockAt)
-  return {
-    locked: isLockAtActive(lockAt, serverNowIso) || fallbackLocked === true,
-    lockAt,
-  }
-}
-
-function normalizeFinishedState(rawFinished) {
-  const data = rawFinished && typeof rawFinished === 'object' ? rawFinished : {}
-  return {
-    group1: data.group1 === true || data.group1Finished === true,
-    group2: data.group2 === true || data.group2Finished === true,
-    semi1: data.semi1 === true || data.semi1Finished === true,
-    semi2: data.semi2 === true || data.semi2Finished === true,
-    thirdPlace: data.thirdPlace === true || data.thirdPlaceFinished === true,
-    final: data.final === true || data.finalFinished === true,
-  }
-}
 
 function normalizeOfficialState(rawOfficial) {
   const data = rawOfficial && typeof rawOfficial === 'object' ? rawOfficial : null
@@ -178,19 +122,6 @@ function hasBracketSemiData(bracket) {
   })
 }
 
-function winnerIdFromBracketSlots(slots, index0, index1, maxWins) {
-  if (!Array.isArray(slots)) return null
-  const left = slots[index0]
-  const right = slots[index1]
-  if (!left || !right) return null
-  const a = Number(left.score)
-  const b = Number(right.score)
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return null
-  if (a >= maxWins && a > b) return typeof left.id === 'string' ? left.id.trim() : null
-  if (b >= maxWins && b > a) return typeof right.id === 'string' ? right.id.trim() : null
-  return null
-}
-
 function buildBracketSlotPair(slots, index0, index1, fallbackPid0, fallbackPid1, playerMap) {
   const slot0 = slots?.[index0]
   const slot1 = slots?.[index1]
@@ -262,185 +193,12 @@ function normalizeGroupFromApi(apiRows) {
   return apiRows.map(normalizeGroupPlayer).filter(Boolean)
 }
 
-/** Positions [min,max] acceptées par joueur selon le classement officiel (ex-aequo = même total). */
-function buildRankBandsForBaseline(baseline) {
-  if (!Array.isArray(baseline) || baseline.length === 0) return {}
-  const indices = baseline.map((_, i) => i)
-  indices.sort((a, b) => Number(baseline[b].total) - Number(baseline[a].total))
-  const bands = {}
-  for (let pos = 0; pos < indices.length; pos += 1) {
-    const baselineIdx = indices[pos]
-    const total = Number(baseline[baselineIdx].total)
-    let min = pos
-    let max = pos
-    for (let p = 0; p < indices.length; p += 1) {
-      if (Number(baseline[indices[p]].total) === total) {
-        min = Math.min(min, p)
-        max = Math.max(max, p)
-      }
-    }
-    bands[baselineIdx] = { min, max }
-  }
-  return bands
-}
-
-function distanceToRankBand(predictedRank, band) {
-  if (!band || typeof band.min !== 'number' || typeof band.max !== 'number') return null
-  if (predictedRank >= band.min && predictedRank <= band.max) return 0
-  if (predictedRank < band.min) return band.min - predictedRank
-  return predictedRank - band.max
-}
-
-function resolveWinnerPid(rawWinner, pairIds, playerMap) {
-  if (rawWinner == null) return null
-  const candidate = String(rawWinner).trim()
-  if (candidate === '') return null
-  if (pairIds.includes(candidate)) return candidate
-  const needle = candidate.toLowerCase()
-  const byPair = pairIds.find((pid) => {
-    const p = playerMap.get(pid)
-    if (!p) return false
-    const uuid = typeof p.uuid === 'string' ? p.uuid.trim().toLowerCase() : ''
-    const name = typeof p.name === 'string' ? p.name.trim().toLowerCase() : ''
-    return (uuid && uuid === needle) || (name && name === needle)
-  })
-  return byPair ?? null
-}
-
-/** @param {[number, number]} scores */
-function winnerPidFromBoNScores(scores, max, pid0, pid1) {
-  if (pid0 == null || pid1 == null) return null
-  const [a, b] = scores
-  if (a >= max && a > b) return pid0
-  if (b >= max && b > a) return pid1
-  return null
-}
-
-/** @param {[number, number]} scores */
-function tryIncrementBoN(scores, side, max) {
-  const [a, b] = scores
-  const decidedA = a >= max && a > b
-  const decidedB = b >= max && b > a
-
-  // Match déjà gagné : le vainqueur ne peut plus prendre de jeu ; le perdant peut
-  // monter tant qu’on n’arrive pas à un score impossible (ex. 2-2, 3-3).
-  if (decidedA) {
-    if (side === 0) return scores
-    const nb = b + 1
-    if (nb > max) return scores
-    if (a >= max && nb >= max) return scores
-    return [a, nb]
-  }
-  if (decidedB) {
-    if (side === 1) return scores
-    const na = a + 1
-    if (na > max) return scores
-    if (na >= max && b >= max) return scores
-    return [na, b]
-  }
-
-  const na = side === 0 ? a + 1 : a
-  const nb = side === 1 ? b + 1 : b
-  if (na >= max && nb >= max) return scores
-  return [na, nb]
-}
-
-/**
- * Actions prioritaires pour un clic sur toute la ligne d’un joueur (même logique que l’ancien « clic chiffre »).
- * À 2-1 / 3-2 : ligne du vainqueur → reset 0-0 ; ligne du perdant → inverse (1-2 / 2-3).
- * @param {[number, number]} score
- * @param {0 | 1} side joueur dont la ligne est cliquée
- */
-function applyScoreDigitClick(score, side, max) {
-  const [a, b] = score
-  if (a === max && a > b) {
-    if (side === 0) return [0, 0]
-    if (side === 1 && b === max - 1) return [max - 1, max]
-  }
-  if (b === max && b > a) {
-    if (side === 1) return [0, 0]
-    if (side === 0 && a === max - 1) return [max, max - 1]
-  }
-  return score
-}
-
-/** @param {unknown} raw */
-function parseSavedPairScore(raw, max) {
-  if (!Array.isArray(raw) || raw.length !== 2) return null
-  const a = Number(raw[0])
-  const b = Number(raw[1])
-  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a > max || b > max) return null
-  if (a >= max && b >= max) return null
-  return [a, b]
-}
-
-function minimalScoreFromWinnerPid(winnerPid, pid0, pid1, max) {
-  if (winnerPid == null || pid0 == null || pid1 == null) return [0, 0]
-  if (winnerPid === pid0) return [max, 0]
-  if (winnerPid === pid1) return [0, max]
-  return [0, 0]
-}
-
-/** Réordonne [a,b] si les joueurs affichés (slot0, slot1) ne sont pas dans le même ordre que (from0, from1). */
-function reorderPairScoreForSlots(score, from0, from1, slot0, slot1) {
-  if (!Array.isArray(score) || score.length !== 2) return [0, 0]
-  if (slot0 == null || slot1 == null) return score
-  if (from0 === slot0 && from1 === slot1) return score
-  if (from0 === slot1 && from1 === slot0) return [score[1], score[0]]
-  return score
-}
-
-function mcHeadUrl(uuid) {
-  if (uuid != null && String(uuid).trim() !== '') {
-    return `https://mc-heads.net/avatar/${uuid}/64`
-  }
-  return DEFAULT_HEAD
-}
-
-/** @param {1 | 2} group */
-function playerId(group, baselineIndex) {
-  return `g${group}:${baselineIndex}`
-}
-
 function semi1PairIds(order1, order2) {
   return [playerId(1, order1[0]), playerId(2, order2[1])]
 }
 
 function semi2PairIds(order1, order2) {
   return [playerId(2, order2[0]), playerId(1, order1[1])]
-}
-
-function matchLoserId([a, b], winner) {
-  if (!winner || !a || !b) return null
-  if (winner === a) return b
-  if (winner === b) return a
-  return null
-}
-
-function formatLockDateLabel(lockAt) {
-  if (typeof lockAt !== 'string' || lockAt.trim() === '') return null
-  try {
-    const isoLocalMatch = lockAt.match(
-      /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/,
-    )
-    const date = isoLocalMatch
-      ? new Date(
-        Number(isoLocalMatch[1]),
-        Number(isoLocalMatch[2]) - 1,
-        Number(isoLocalMatch[3]),
-        Number(isoLocalMatch[4]),
-        Number(isoLocalMatch[5]),
-        Number(isoLocalMatch[6] ?? '0'),
-      )
-      : new Date(lockAt)
-
-    return new Intl.DateTimeFormat('fr-FR', {
-      dateStyle: 'full',
-      timeStyle: 'medium',
-    }).format(date)
-  } catch {
-    return null
-  }
 }
 
 function restrictDragToTable({ transform, draggingNodeRect, containerNodeRect }) {
@@ -580,77 +338,6 @@ function SortableGroupTable({
         </DndContext>
       </div>
     </div>
-  )
-}
-
-function BracketScoredPlayerRow({
-  pid,
-  player,
-  side,
-  scoreValue,
-  matchScores,
-  maxScore,
-  winnerPid,
-  pickable,
-  onIncrement,
-  onScoreDigit,
-  comparisonClass = '',
-  resultsRevealed = false,
-}) {
-  const isWinner = pid != null && winnerPid === pid
-  const isTbd =
-    pid == null ||
-    !player ||
-    !player.name ||
-    String(player.name).trim() === '' ||
-    player.name === 'TBD'
-  const displayName = isTbd ? 'TBD' : player.name
-  const isLoser =
-    !isTbd &&
-    winnerPid != null &&
-    !isWinner &&
-    comparisonClass !== 'mrm-match-result-official'
-  const showPickedWinnerHighlight =
-    !isTbd && isWinner && (!resultsRevealed || comparisonClass === 'mrm-match-result-correct')
-  const canPick = pickable && !isTbd
-  const rowCls = ['player', 'mrm-bracket-scored-row']
-  if (comparisonClass) rowCls.push(comparisonClass)
-  if (showPickedWinnerHighlight) rowCls.push('mrm-match-winner')
-  else if (isLoser) rowCls.push('mrm-match-loser')
-  if (!canPick) rowCls.push('mrm-bracket-scored-row--disabled')
-  if (isTbd) rowCls.push('mrm-bracket-tbd')
-
-  const handleRowClick = () => {
-    if (!canPick || !Array.isArray(matchScores) || matchScores.length !== 2) return
-    const [a, b] = matchScores
-    const next = applyScoreDigitClick(matchScores, side, maxScore)
-    if (next[0] !== a || next[1] !== b) {
-      onScoreDigit(side)
-      return
-    }
-    onIncrement(side)
-  }
-
-  return (
-    <button
-      type="button"
-      className={rowCls.filter(Boolean).join(' ')}
-      disabled={!canPick}
-      onClick={handleRowClick}
-      aria-label={`${displayName}, ${scoreValue} jeu(x)`}
-    >
-      <span className="player-info">
-        <img
-          src={isTbd ? DEFAULT_HEAD : mcHeadUrl(player.uuid)}
-          alt=""
-          className="player-head"
-          width={24}
-          height={24}
-        />
-        <span className="player-name">{displayName}</span>
-      </span>
-      <span className="player-score">{scoreValue}</span>
-    </button>
   )
 }
 

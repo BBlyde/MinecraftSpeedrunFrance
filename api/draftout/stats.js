@@ -1,4 +1,5 @@
 import { DRAFTOUT_WHITELIST } from './_whitelist.js'
+import { backendTargetUrl } from '../../lib/backendUrl.js'
 
 const BARE_UUID = /^[0-9a-f]{32}$/i
 const DASHED_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -92,7 +93,8 @@ export default async function handler(req, res) {
 
   try {
     // Récupére la liste des runners MSF
-    const leaderboardRes = await fetch('https://back.mcsr-game.com/leaderboard?season=10', {
+    const seasonParam = String(req.query?.season ?? '10').replace(/[^0-9]/g, '') || '10'
+    const leaderboardRes = await fetch(backendTargetUrl(`/leaderboard?season=${seasonParam}`), {
       signal: AbortSignal.timeout(5000),
     })
     if (!leaderboardRes.ok) {
