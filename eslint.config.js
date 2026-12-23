@@ -1,4 +1,4 @@
-import js from '@eslint/js'
+﻿import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -27,7 +27,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js', 'lib/**/*.js', 'middleware.js'],
+    files: ['api/**/*.js', 'lib/**/*.js', 'middleware.js', 'tests/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node,

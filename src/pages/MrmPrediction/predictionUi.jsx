@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+﻿import { useCallback, useMemo } from 'react'
 import {
   closestCenter,
   DndContext,
@@ -18,8 +18,9 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { withLcqDropWorst } from '../../utils/lcqScoring'
 import { communityShareColor, formatCommunityShareLabel } from '../../utils/lcqCommunityStats'
+import { minecraftHeadUrl } from '../../utils/minecraftHead'
 
-export const DEFAULT_HEAD = 'https://mc-heads.net/avatar/0385/64'
+export const DEFAULT_HEAD = minecraftHeadUrl('steve', 64)
 
 export const DEFAULT_LOCK_STATE = {
   global: { locked: false, lockAt: null },
@@ -359,7 +360,7 @@ export function reorderPairScoreForSlots(score, from0, from1, slot0, slot1) {
 
 export function mcHeadUrl(uuid) {
   if (uuid != null && String(uuid).trim() !== '') {
-    return `https://mc-heads.net/avatar/${uuid}/64`
+    return minecraftHeadUrl(String(uuid).trim(), 64)
   }
   return DEFAULT_HEAD
 }

@@ -1,6 +1,6 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import handler from './me.js'
-import { signPayload, COOKIE_SESSION } from '../../lib/oauth.js'
+﻿import { describe, it, expect, afterEach } from 'vitest'
+import handler from '../../../api/auth/me.js'
+import { signPayload, COOKIE_SESSION } from '../../../lib/oauth.js'
 
 const SECRET = 'test-secret-0123456789'
 const ORIGINAL_SECRET = process.env.AUTH_JWT_SECRET
