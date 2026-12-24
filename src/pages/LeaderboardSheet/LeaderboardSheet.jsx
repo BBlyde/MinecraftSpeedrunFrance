@@ -68,7 +68,7 @@ function LeaderboardSheet() {
             setLoading(true)
             setError(null)
             setPlayers([])
-            const url = `https://docs.google.com/spreadsheets/d/${leaderboard.spreadsheetId}/export?format=csv&gid=${leaderboard.gid}`
+            const url = `https://docs.google.com/spreadsheets/d/${leaderboard.spreadsheetId}/gviz/tq?tqx=out:csv&gid=${leaderboard.gid}`
             const response = await axios.get(url, { signal: controller.signal })
             setPlayers(parseCSV(response.data))
             } catch (fetchError) {

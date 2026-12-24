@@ -68,7 +68,7 @@ function Tournament() {
         setError(null)
         const results = await Promise.all(
           tournamentArchives.map(async (archive) => {
-            const url = `https://docs.google.com/spreadsheets/d/${archive.spreadsheetId}/export?format=csv&gid=${archive.gid}`
+            const url = `https://docs.google.com/spreadsheets/d/${archive.spreadsheetId}/gviz/tq?tqx=out:csv&gid=${archive.gid}`
             const response = await axios.get(url, { signal: controller.signal })
             return { gid: archive.gid, ...parseTournamentCSV(response.data, archive) }
           }),
