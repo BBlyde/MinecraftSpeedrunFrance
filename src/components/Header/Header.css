@@ -122,36 +122,10 @@
   color: #ffffff;
 }
 
-.header-nav > ul > li > a:hover,
-.nav-classement:hover .nav-classement-label,
-.nav-tournois:hover .nav-tournois-label {
-  background-color: #0A1128;
-  border-radius: 0;
-}
-
 .header-nav a[aria-current='page'],
 .nav-classement-label.is-active,
 .nav-tournois-label.is-active {
   color: #ffffff;
-}
-
-.header-nav a::after {
-  content: '';
-  position: absolute;
-  bottom: 0.25rem;
-  left: 0.5rem;
-  width: 0;
-  height: 2px;
-  background-color: var(--nav-accent);
-  transition: width 0.3s ease;
-}
-
-.header-nav > ul > li > a::after {
-  display: none;
-}
-
-.header-nav a:hover::after {
-  width: calc(100% - 1rem);
 }
 
 .nav-classement {
@@ -240,10 +214,6 @@
   display: block;
   padding: 0.5rem 1.25rem;
   white-space: nowrap;
-}
-
-.nav-dropdown a::after {
-  display: none;
 }
 
 .nav-tournois {
@@ -365,10 +335,6 @@
   filter: brightness(1.05);
 }
 
-.header-login-btn::after {
-  display: none;
-}
-
 .header-user-menu {
   position: relative;
   display: flex;
@@ -451,10 +417,6 @@
 .header-user-logout:hover {
   color: #fff;
   background-color: rgba(255, 255, 255, 0.06);
-}
-
-.header-user-logout::after {
-  display: none;
 }
 
 @media (hover: none) {

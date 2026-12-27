@@ -112,96 +112,96 @@ function LeaderboardRsg() {
 
         {!loading && !error && (
           <>
-          <div className="leaderboard-list">
-            {filteredPlayers.length === 0 ? (
-              <p className="no-data">
-                {searchTerm ? `Aucun runner trouvé pour "${searchTerm}"` : 'Aucune donnée disponible'}
-              </p>
-            ) : (
-              <table className="leaderboard-table">
-                <thead>
-                  <tr>
-                    <th className="rank">#</th>
-                    <th className="player-name">Runner</th>
-                    <th className="wins">Temps</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPlayers.map((player, index) => (
-                    <tr
-                      className="rank-row"
-                      key={`${player.id || player.runner}-${searchTerm}`}
-                      onClick={() => window.open(`${player.lien}`, '_blank')}
-                      style={{ cursor: 'pointer', animationDelay: `${index * 30}ms` }}
-                      onMouseEnter={(e) => handleRowMouseEnter(player, e)}
-                      onMouseMove={handleRowMouseMove}
-                      onMouseLeave={handleRowMouseLeave}
-                    >
-                      <td className="rank">
-                        <span className="rank-number">{player.classement}</span>
-                      </td>
-                      <td className="player-name">
-                        <span className="player-name-inner">
-                          <img
-                            src={minecraftHeadUrl(player.pseudomc || player.runner, 24)}
-                            alt={player.runner}
-                            className="player-head"
-                          />
-                          <span className="player-username">{player.runner}</span>
-                        </span>
-                      </td>
-                      <td className="time">{player.temps}</td>
+            <div className="leaderboard-list">
+              {filteredPlayers.length === 0 ? (
+                <p className="no-data">
+                  {searchTerm ? `Aucun runner trouvé pour "${searchTerm}"` : 'Aucune donnée disponible'}
+                </p>
+              ) : (
+                <table className="leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th className="rank">#</th>
+                      <th className="player-name">Runner</th>
+                      <th className="wins">Temps</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-          <a
-            className="sheet-source"
-            href={RSG_SHEET_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg className="sheet-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-              <path fill="#0F9D58" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" />
-              <path fill="#fff" d="M7 7h4v2H7zm0 4h4v2H7zm0 4h4v2H7zm6-8h4v2h-4zm0 4h4v2h-4zm0 4h4v2h-4z" />
-            </svg>
+                  </thead>
+                  <tbody>
+                    {filteredPlayers.map((player, index) => (
+                      <tr
+                        className="rank-row"
+                        key={`${player.id || player.runner}-${searchTerm}`}
+                        onClick={() => window.open(`${player.lien}`, '_blank')}
+                        style={{ cursor: 'pointer', animationDelay: `${index * 30}ms` }}
+                        onMouseEnter={(e) => handleRowMouseEnter(player, e)}
+                        onMouseMove={handleRowMouseMove}
+                        onMouseLeave={handleRowMouseLeave}
+                      >
+                        <td className="rank">
+                          <span className="rank-number">{player.classement}</span>
+                        </td>
+                        <td className="player-name">
+                          <span className="player-name-inner">
+                            <img
+                              src={minecraftHeadUrl(player.pseudomc || player.runner, 24)}
+                              alt={player.runner}
+                              className="player-head"
+                            />
+                            <span className="player-username">{player.runner}</span>
+                          </span>
+                        </td>
+                        <td className="time">{player.temps}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+            <a
+              className="sheet-source"
+              href={RSG_SHEET_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg className="sheet-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path fill="#0F9D58" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" />
+                <path fill="#fff" d="M7 7h4v2H7zm0 4h4v2H7zm0 4h4v2H7zm6-8h4v2h-4zm0 4h4v2h-4zm0 4h4v2h-4z" />
+              </svg>
             Basé sur la Google Sheet des sub 15 MSF d'Avocat & Lunet
-          </a>
+            </a>
           </>
         )}
 
-      {hoveredPlayer && (
-        <div
-          className="row-stats-tooltip rst-rsg"
-          style={{ left: tooltipPos.x + 18, top: tooltipPos.y + 18 }}
-        >
-          <div className="rst-header">
-            <div>
-              <span className="rst-rank">#{hoveredPlayer.classement || '-'}</span>
-              {hoveredPlayer.runner}
+        {hoveredPlayer && (
+          <div
+            className="row-stats-tooltip rst-rsg"
+            style={{ left: tooltipPos.x + 18, top: tooltipPos.y + 18 }}
+          >
+            <div className="rst-header">
+              <div>
+                <span className="rst-rank">#{hoveredPlayer.classement || '-'}</span>
+                {hoveredPlayer.runner}
+              </div>
+              <div>{hoveredPlayer['f3/nof3'] || '-'}</div>
             </div>
-            <div>{hoveredPlayer['f3/nof3'] || '-'}</div>
+            <div className="rst-grid">
+              <span className="rst-label">Overworld</span>
+              <span className="rst-value">{hoveredPlayer.tooltipTypeOw || '-'}</span>
+
+              <span className="rst-label">Bastion</span>
+              <span className="rst-value">{hoveredPlayer.tooltipBastion || '-'}</span>
+
+              <span className="rst-label">Blaze rates</span>
+              <span className="rst-value">{hoveredPlayer.tooltipRates || '-'}</span>
+
+              <span className="rst-label">Travel Method</span>
+              <span className="rst-value">{hoveredPlayer.tooltipTravelMethod || '-'}</span>
+
+              <span className="rst-label">Endfight</span>
+              <span className="rst-value">{hoveredPlayer.tooltipTypeEndfight || '-'}</span>
+            </div>
           </div>
-          <div className="rst-grid">
-            <span className="rst-label">Overworld</span>
-            <span className="rst-value">{hoveredPlayer.tooltipTypeOw || '-'}</span>
-
-            <span className="rst-label">Bastion</span>
-            <span className="rst-value">{hoveredPlayer.tooltipBastion || '-'}</span>
-
-            <span className="rst-label">Blaze rates</span>
-            <span className="rst-value">{hoveredPlayer.tooltipRates || '-'}</span>
-
-            <span className="rst-label">Travel Method</span>
-            <span className="rst-value">{hoveredPlayer.tooltipTravelMethod || '-'}</span>
-
-            <span className="rst-label">Endfight</span>
-            <span className="rst-value">{hoveredPlayer.tooltipTypeEndfight || '-'}</span>
-          </div>
-        </div>
-      )}
+        )}
       </div>
     </div>
   )

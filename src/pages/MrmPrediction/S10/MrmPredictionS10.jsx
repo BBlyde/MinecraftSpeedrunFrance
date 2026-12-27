@@ -659,16 +659,16 @@ function MrmPredictionS10({ season = 10 }) {
   useEffect(() => {
     let cancelled = false
       ; (async () => {
-        try {
-          const res = await fetch('/api/auth/me', { credentials: 'include' })
-          const data = res.ok ? await res.json() : { user: null }
-          if (!cancelled) setDiscordUser(data.user ?? null)
-        } catch {
-          if (!cancelled) setDiscordUser(null)
-        } finally {
-          if (!cancelled) setAuthChecked(true)
-        }
-      })()
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' })
+        const data = res.ok ? await res.json() : { user: null }
+        if (!cancelled) setDiscordUser(data.user ?? null)
+      } catch {
+        if (!cancelled) setDiscordUser(null)
+      } finally {
+        if (!cancelled) setAuthChecked(true)
+      }
+    })()
     return () => {
       cancelled = true
     }
@@ -717,177 +717,177 @@ function MrmPredictionS10({ season = 10 }) {
 
     let cancelled = false
       ; (async () => {
-        const defaultOrder1 = Array.from({ length: g1.length }, (_, i) => i)
-        const defaultOrder2 = Array.from({ length: g2.length }, (_, i) => i)
+      const defaultOrder1 = Array.from({ length: g1.length }, (_, i) => i)
+      const defaultOrder2 = Array.from({ length: g2.length }, (_, i) => i)
 
-        try {
-          const predictionFetchUrl = readOnly
-            ? predictionApiUrl(`prediction/mrm/users/${encodeURIComponent(viewDiscordId)}`)
-            : mrmPredictionApiUrl
-          const res = await fetch(
-            predictionFetchUrl,
-            readOnly ? undefined : { credentials: 'include' },
-          )
-          const data = await res.json().catch(() => ({}))
-          if (readOnly && res.status === 404) {
-            if (!cancelled) {
-              setViewLoadError('not_found')
-              setOrder1(defaultOrder1)
-              setOrder2(defaultOrder2)
-              setSemi1Score([0, 0])
-              setSemi2Score([0, 0])
-              setThirdPlaceScore([0, 0])
-              setFinalScore([0, 0])
-              setHydrated(true)
-            }
-            return
+      try {
+        const predictionFetchUrl = readOnly
+          ? predictionApiUrl(`prediction/mrm/users/${encodeURIComponent(viewDiscordId)}`)
+          : mrmPredictionApiUrl
+        const res = await fetch(
+          predictionFetchUrl,
+          readOnly ? undefined : { credentials: 'include' },
+        )
+        const data = await res.json().catch(() => ({}))
+        if (readOnly && res.status === 404) {
+          if (!cancelled) {
+            setViewLoadError('not_found')
+            setOrder1(defaultOrder1)
+            setOrder2(defaultOrder2)
+            setSemi1Score([0, 0])
+            setSemi2Score([0, 0])
+            setThirdPlaceScore([0, 0])
+            setFinalScore([0, 0])
+            setHydrated(true)
           }
-          if (readOnly && !res.ok) {
-            if (!cancelled) {
-              setViewLoadError('unavailable')
-              setHydrated(true)
-            }
-            return
+          return
+        }
+        if (readOnly && !res.ok) {
+          if (!cancelled) {
+            setViewLoadError('unavailable')
+            setHydrated(true)
           }
-          const { finished, official } = applyPredictionMetaFromApi(
-            data,
-            setFinishedInfo,
-            setOfficialInfo,
-            setLockInfo,
-          )
-          if (readOnly && data?.user && typeof data.user === 'object') {
-            if (!cancelled) setViewProfile(data.user)
-          }
-          const pred = readOnly
-            ? data?.prediction && typeof data.prediction === 'object'
-              ? data.prediction
-              : null
-            : discordUser && data?.prediction && typeof data.prediction === 'object'
-              ? data.prediction
-              : null
-          if (cancelled) return
-          if (readOnly) {
-            setViewHasPrediction(pred != null)
-          }
+          return
+        }
+        const { finished, official } = applyPredictionMetaFromApi(
+          data,
+          setFinishedInfo,
+          setOfficialInfo,
+          setLockInfo,
+        )
+        if (readOnly && data?.user && typeof data.user === 'object') {
+          if (!cancelled) setViewProfile(data.user)
+        }
+        const pred = readOnly
+          ? data?.prediction && typeof data.prediction === 'object'
+            ? data.prediction
+            : null
+          : discordUser && data?.prediction && typeof data.prediction === 'object'
+            ? data.prediction
+            : null
+        if (cancelled) return
+        if (readOnly) {
+          setViewHasPrediction(pred != null)
+        }
 
-          if (pred) {
-            const o1 = reconcileOrder(g1.length, pred.order1)
-            const o2 = reconcileOrder(g2.length, pred.order2)
-            setOrder1(o1)
-            setOrder2(o2)
-            const hydrateMap = new Map()
-            g1.forEach((p, i) => hydrateMap.set(playerId(1, i), p))
-            g2.forEach((p, i) => hydrateMap.set(playerId(2, i), p))
-            const s1Fallback = semi1PairIds(o1, o2)
-            const s2Fallback = semi2PairIds(o1, o2)
-            const s1 = resolvePlayoffMatchIds(
-              buildBracketSemiPair(tournamentBracket, 0, 1, s1Fallback[0], s1Fallback[1], hydrateMap),
-              s1Fallback[0],
-              s1Fallback[1],
-            )
-            const s2 = resolvePlayoffMatchIds(
-              buildBracketSemiPair(tournamentBracket, 2, 3, s2Fallback[0], s2Fallback[1], hydrateMap),
-              s2Fallback[0],
-              s2Fallback[1],
-            )
-            const semi1WinnerSaved = resolveWinnerPid(pred.semi1Winner, s1, hydrateMap)
-            const semi2WinnerSaved = resolveWinnerPid(pred.semi2Winner, s2, hydrateMap)
-            const sc1 =
+        if (pred) {
+          const o1 = reconcileOrder(g1.length, pred.order1)
+          const o2 = reconcileOrder(g2.length, pred.order2)
+          setOrder1(o1)
+          setOrder2(o2)
+          const hydrateMap = new Map()
+          g1.forEach((p, i) => hydrateMap.set(playerId(1, i), p))
+          g2.forEach((p, i) => hydrateMap.set(playerId(2, i), p))
+          const s1Fallback = semi1PairIds(o1, o2)
+          const s2Fallback = semi2PairIds(o1, o2)
+          const s1 = resolvePlayoffMatchIds(
+            buildBracketSemiPair(tournamentBracket, 0, 1, s1Fallback[0], s1Fallback[1], hydrateMap),
+            s1Fallback[0],
+            s1Fallback[1],
+          )
+          const s2 = resolvePlayoffMatchIds(
+            buildBracketSemiPair(tournamentBracket, 2, 3, s2Fallback[0], s2Fallback[1], hydrateMap),
+            s2Fallback[0],
+            s2Fallback[1],
+          )
+          const semi1WinnerSaved = resolveWinnerPid(pred.semi1Winner, s1, hydrateMap)
+          const semi2WinnerSaved = resolveWinnerPid(pred.semi2Winner, s2, hydrateMap)
+          const sc1 =
               parseSavedPairScore(pred.semi1Score, 2) ??
               minimalScoreFromWinnerPid(semi1WinnerSaved, s1[0], s1[1], 2)
-            const sc2 =
+          const sc2 =
               parseSavedPairScore(pred.semi2Score, 2) ??
               minimalScoreFromWinnerPid(semi2WinnerSaved, s2[0], s2[1], 2)
-            setSemi1Score(sc1)
-            setSemi2Score(sc2)
-            const w1Pred = winnerPidFromBoNScores(sc1, 2, s1[0], s1[1])
-            const w2Pred = winnerPidFromBoNScores(sc2, 2, s2[0], s2[1])
-            const w1 = finished.semi1
-              ? resolveOfficialWinnerPid(official?.semi1Winner, s1, hydrateMap, tournamentBracket?.semi, 0, 1, 2) ??
+          setSemi1Score(sc1)
+          setSemi2Score(sc2)
+          const w1Pred = winnerPidFromBoNScores(sc1, 2, s1[0], s1[1])
+          const w2Pred = winnerPidFromBoNScores(sc2, 2, s2[0], s2[1])
+          const w1 = finished.semi1
+            ? resolveOfficialWinnerPid(official?.semi1Winner, s1, hydrateMap, tournamentBracket?.semi, 0, 1, 2) ??
                 w1Pred
-              : w1Pred
-            const w2 = finished.semi2
-              ? resolveOfficialWinnerPid(official?.semi2Winner, s2, hydrateMap, tournamentBracket?.semi, 2, 3, 2) ??
+            : w1Pred
+          const w2 = finished.semi2
+            ? resolveOfficialWinnerPid(official?.semi2Winner, s2, hydrateMap, tournamentBracket?.semi, 2, 3, 2) ??
                 w2Pred
-              : w2Pred
-            const pfFallback = [matchLoserId(s1, w1), matchLoserId(s2, w2)]
-            const pfMatch = resolvePlayoffMatchIds(
-              buildBracketSlotPair(
-                tournamentBracket?.lower,
-                0,
-                1,
-                pfFallback[0],
-                pfFallback[1],
-                hydrateMap,
-              ),
+            : w2Pred
+          const pfFallback = [matchLoserId(s1, w1), matchLoserId(s2, w2)]
+          const pfMatch = resolvePlayoffMatchIds(
+            buildBracketSlotPair(
+              tournamentBracket?.lower,
+              0,
+              1,
               pfFallback[0],
               pfFallback[1],
-            )
-            const thirdPlaceWinnerRaw = pred.thirdPlaceWinner ?? pred.petiteFinaleWinner ?? pred.smallFinalWinner ?? null
-            const tpResolved = resolveWinnerPid(thirdPlaceWinnerRaw, pfMatch, hydrateMap)
-            const scThirdRaw =
+              hydrateMap,
+            ),
+            pfFallback[0],
+            pfFallback[1],
+          )
+          const thirdPlaceWinnerRaw = pred.thirdPlaceWinner ?? pred.petiteFinaleWinner ?? pred.smallFinalWinner ?? null
+          const tpResolved = resolveWinnerPid(thirdPlaceWinnerRaw, pfMatch, hydrateMap)
+          const scThirdRaw =
               parseSavedPairScore(pred.thirdPlaceScore ?? pred.petiteFinaleScore, 2) ??
               minimalScoreFromWinnerPid(tpResolved, pfMatch[0], pfMatch[1], 2)
-            const pfDisplay = resolvePlayoffMatchIds(
-              buildBracketSlotPair(
-                tournamentBracket?.lower,
-                0,
-                1,
-                matchLoserId(s1, readOnly ? w1Pred : w1),
-                matchLoserId(s2, readOnly ? w2Pred : w2),
-                hydrateMap,
-              ),
+          const pfDisplay = resolvePlayoffMatchIds(
+            buildBracketSlotPair(
+              tournamentBracket?.lower,
+              0,
+              1,
               matchLoserId(s1, readOnly ? w1Pred : w1),
               matchLoserId(s2, readOnly ? w2Pred : w2),
+              hydrateMap,
+            ),
+            matchLoserId(s1, readOnly ? w1Pred : w1),
+            matchLoserId(s2, readOnly ? w2Pred : w2),
+          )
+          setThirdPlaceScore(
+            reorderPairScoreForSlots(scThirdRaw, pfMatch[0], pfMatch[1], pfDisplay[0], pfDisplay[1]),
+          )
+          const finalists = readOnly ? [w1Pred, w2Pred].filter(Boolean) : [w1, w2].filter(Boolean)
+          const f0 = finalists[0] ?? null
+          const f1 = finalists[1] ?? null
+          const finalDisplay = readOnly
+            ? resolvePlayoffMatchIds(
+              buildBracketSlotPair(tournamentBracket?.final, 0, 1, f0, f1, hydrateMap),
+              f0,
+              f1,
             )
-            setThirdPlaceScore(
-              reorderPairScoreForSlots(scThirdRaw, pfMatch[0], pfMatch[1], pfDisplay[0], pfDisplay[1]),
-            )
-            const finalists = readOnly ? [w1Pred, w2Pred].filter(Boolean) : [w1, w2].filter(Boolean)
-            const f0 = finalists[0] ?? null
-            const f1 = finalists[1] ?? null
-            const finalDisplay = readOnly
-              ? resolvePlayoffMatchIds(
-                  buildBracketSlotPair(tournamentBracket?.final, 0, 1, f0, f1, hydrateMap),
-                  f0,
-                  f1,
-                )
-              : [f0, f1]
-            const fwResolved =
+            : [f0, f1]
+          const fwResolved =
               pred.finalWinner && finalists.length === 2 && finalists.includes(pred.finalWinner)
                 ? pred.finalWinner
                 : null
-            const scFinalRaw =
+          const scFinalRaw =
               parseSavedPairScore(pred.finalScore, 3) ?? minimalScoreFromWinnerPid(fwResolved, f0, f1, 3)
-            setFinalScore(
-              reorderPairScoreForSlots(scFinalRaw, f0, f1, finalDisplay[0], finalDisplay[1]),
-            )
-          } else {
-            setOrder1(defaultOrder1)
-            setOrder2(defaultOrder2)
-            setSemi1Score([0, 0])
-            setSemi2Score([0, 0])
-            setThirdPlaceScore([0, 0])
-            setFinalScore([0, 0])
-          }
-        } catch {
-          if (!cancelled) {
-            setFinishedInfo(DEFAULT_FINISHED_STATE)
-            setOfficialInfo(null)
-            setOrder1(defaultOrder1)
-            setOrder2(defaultOrder2)
-            setSemi1Score([0, 0])
-            setSemi2Score([0, 0])
-            setThirdPlaceScore([0, 0])
-            setFinalScore([0, 0])
-          }
-        } finally {
-          if (!cancelled) {
-            captureBaselineAfterHydrateRef.current = true
-            setHydrated(true)
-          }
+          setFinalScore(
+            reorderPairScoreForSlots(scFinalRaw, f0, f1, finalDisplay[0], finalDisplay[1]),
+          )
+        } else {
+          setOrder1(defaultOrder1)
+          setOrder2(defaultOrder2)
+          setSemi1Score([0, 0])
+          setSemi2Score([0, 0])
+          setThirdPlaceScore([0, 0])
+          setFinalScore([0, 0])
         }
-      })()
+      } catch {
+        if (!cancelled) {
+          setFinishedInfo(DEFAULT_FINISHED_STATE)
+          setOfficialInfo(null)
+          setOrder1(defaultOrder1)
+          setOrder2(defaultOrder2)
+          setSemi1Score([0, 0])
+          setSemi2Score([0, 0])
+          setThirdPlaceScore([0, 0])
+          setFinalScore([0, 0])
+        }
+      } finally {
+        if (!cancelled) {
+          captureBaselineAfterHydrateRef.current = true
+          setHydrated(true)
+        }
+      }
+    })()
 
     return () => {
       cancelled = true
@@ -1262,8 +1262,8 @@ function MrmPredictionS10({ season = 10 }) {
               </div>
             </div>
             <div className={`mrm-playoffs ${isAnyPlayoffPhaseLocked ? 'mrm-playoffs--locked' : ''}`}>
-            <div className="bracket">
-              <div className="bracket-matches">
+              <div className="bracket">
+                <div className="bracket-matches">
                   <div className={`match ${isSemi1Locked ? 'match--locked' : ''}`}>
                     <BracketScoredPlayerRow
                       pid={bracketDisplayPid(semi1BracketPair.pid0)}

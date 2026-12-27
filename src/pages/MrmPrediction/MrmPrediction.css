@@ -201,15 +201,6 @@
     letter-spacing: 0;
 }
 
-.mrm-prediction-lock-list {
-    margin: 0.35rem 0 0 1rem;
-    padding: 0;
-}
-
-.mrm-prediction-lock-list li {
-    margin: 0.12rem 0;
-}
-
 .mrm-prediction-auth-link {
     display: inline-flex;
     align-items: center;
@@ -694,12 +685,6 @@
     visibility: visible;
 }
 
-.mrm-container.mrm-prediction .group-title {
-    width: 100%;
-    box-sizing: border-box;
-    flex-shrink: 0;
-}
-
 .mrm-container.mrm-prediction .group-table table {
     width: 100%;
 }
@@ -778,11 +763,6 @@
     background: #1a274b;
 }
 
-.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.row-qualify:not(:hover):not(.mrm-group-row-result-correct):not(.mrm-group-row-result-off-one):not(.mrm-group-row-result-off-two):not(.mrm-group-row-result-wrong) td {
-    background: var(--qualified-row-background);
-    background-image: none;
-}
-
 .mrm-container.mrm-prediction .mrm-s11 .group-table tbody tr.mrm-group-row-result-correct td.col-rank,
 .mrm-container.mrm-prediction .mrm-s11 .group-table tbody tr.mrm-group-row-result-correct td.col-player,
 .mrm-container.mrm-prediction .mrm-s11 .group-table tbody tr.mrm-group-row-result-correct td.col-pts,
@@ -843,12 +823,6 @@
     background: #1a274b;
 }
 
-.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.row-qualify:hover,
-.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.row-qualify:hover td {
-    background-color: #1a274b !important;
-    background-image: none !important;
-}
-
 .mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr:hover,
 .mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr:hover td,
 .mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.row-qualify:hover,
@@ -880,20 +854,6 @@
 .mrm-sortable-row--dragging {
     opacity: 0.85;
     background: rgba(49, 89, 232, 0.14);
-}
-
-.mrm-match-pickable {
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.mrm-match-pickable:hover:not(.mrm-match-pickable--disabled) {
-    background: #1a274b;
-}
-
-.mrm-match-pickable--disabled {
-    cursor: default;
-    opacity: 0.85;
 }
 
 /* Prono vainqueur avant lock + recompute */
@@ -929,22 +889,11 @@
     font-weight: 700;
 }
 
-.match .player.mrm-match-result-wrong-selected,
 .match .player.mrm-match-result-official,
-.match button.player.mrm-match-result-wrong-selected,
 .match button.player.mrm-match-result-official,
-.match .mrm-bracket-scored-row.mrm-match-result-wrong-selected,
 .match .mrm-bracket-scored-row.mrm-match-result-official {
     background: rgba(173, 54, 54, 0.32) !important;
     color: #ffe8e8;
-    opacity: 1;
-}
-
-.match .player.mrm-match-result-neutral,
-.match button.player.mrm-match-result-neutral,
-.match .mrm-bracket-scored-row.mrm-match-result-neutral {
-    background: rgba(110, 110, 110, 0.24) !important;
-    color: #e3e3e3;
     opacity: 1;
 }
 
@@ -959,21 +908,9 @@
     .mrm-prediction-auth-banner,
     .mrm-prediction-view-banner {
         max-width: calc(100% - 1.5rem);
-        margin-left: 0.75rem;
-        margin-right: 0.75rem;
         padding: 0.65rem 0.85rem;
         font-size: 0.62rem;
         text-align: center;
-    }
-
-    .mrm-prediction-auth-banner {
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .mrm-prediction-view-banner {
-        margin-left: auto;
-        margin-right: auto;
     }
 
     .mrm-prediction-view-banner-main {
@@ -1124,11 +1061,6 @@
     background: #141d3a;
 }
 
-.mrm-container.mrm-prediction .mrm-s10-prediction .group-table .group-title {
-    background: #2e53e1 !important;
-    color: #fff;
-}
-
 .mrm-container.mrm-prediction .mrm-s10-prediction .group-table thead tr,
 .mrm-container.mrm-prediction .mrm-s10-prediction .group-table th,
 .mrm-container.mrm-prediction .mrm-s10-prediction .group-table th.col-player,
@@ -1223,89 +1155,12 @@
     }
 
     .mrm-container.mrm-prediction .mrm-s10-prediction .group-table-scroll {
-        overflow-x: visible;
+        overflow-x: auto;
     }
 
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table table,
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table tbody {
-        display: block;
-        width: 100%;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table thead {
-        display: none;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table tbody tr {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        margin-bottom: 0.65rem;
-        border: 1px solid #26365e;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table tbody td {
-        position: static;
-        display: flex;
-        min-width: 0;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        padding: 0.55rem 0.2rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table tbody td::before {
-        margin-bottom: 0.2rem;
-        color: #929bb5;
-        content: attr(data-label);
-        font-family: 'Poppins', sans-serif;
-        font-size: 0.6rem;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table td.col-rank {
-        grid-column: 1;
-        grid-row: 1;
-        width: auto;
-        min-width: 0;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table td.col-player {
-        grid-column: 2 / -1;
-        grid-row: 1;
-        width: auto;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 0.4rem;
-        padding-left: 0.45rem;
-        text-align: left;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table td.col-player::before {
-        display: none;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table td.col-player .player-head {
-        width: 18px;
-        height: 18px;
-        flex: 0 0 18px;
-        margin-right: 0;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .mrm-prediction-group-player-name {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table td.col-pts {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        justify-content: space-between;
-        border-top: 1px solid #26365e;
-        padding: 0.55rem 0.75rem;
+    .mrm-container.mrm-prediction .mrm-s10-prediction .group-table table {
+        width: max-content;
+        min-width: 100%;
+        table-layout: auto;
     }
 }

@@ -275,7 +275,7 @@ const LeaderboardRanked = () => {
             {season === 10 || season === 11 || season === CURRENT_RANKED_SEASON
               ? <>Détermine la qualification au <Link to={`/mrm?season=${season}`}>MSF Ranked Masters</Link></>
               : <>Mode de jeu <a href="https://mcsrranked.com/stats" target="_blank" rel="noopener noreferrer">MCSR Ranked</a></>
-              }
+            }
           </p>
         </div>
 

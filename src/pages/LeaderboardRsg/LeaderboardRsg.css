@@ -119,92 +119,6 @@
   color: #ffffff;
 }
 
-.leaderboard-rsg .leaderboard-period-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
-.leaderboard-rsg .leaderboard-period-arrow-stack {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.05rem;
-}
-
-.leaderboard-rsg .leaderboard-period-controls .leaderboard-period-arrow {
-  width: 1.5rem;
-  height: 0.85rem;
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-}
-
-.leaderboard-rsg .leaderboard-period-controls .leaderboard-period-arrow:hover:not(:disabled) {
-  border-color: transparent;
-  background: transparent;
-  color: #ffffff;
-}
-
-.leaderboard-rsg .leaderboard-period-chevron {
-  display: inline-block;
-  width: 0.45em;
-  height: 0.45em;
-  border-right: 2.5px solid currentColor;
-  border-bottom: 2.5px solid currentColor;
-}
-
-.leaderboard-rsg .leaderboard-period-chevron-up {
-  transform: translateY(0.15em) rotate(225deg);
-}
-
-.leaderboard-rsg .leaderboard-period-chevron-down {
-  transform: translateY(-0.15em) rotate(45deg);
-}
-
-.leaderboard-rsg .leaderboard-period-arrow {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 1px solid #26365e;
-  background: #141d3a;
-  color: #8ba4ff;
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.leaderboard-rsg .leaderboard-period-arrow:hover:not(:disabled) {
-  border-color: #3159e8;
-  background: #192548;
-}
-
-.leaderboard-rsg .leaderboard-period-arrow:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
-}
-
-.leaderboard-rsg .leaderboard-season-label {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: flex-start;
-  color: #8ba4ff;
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.leaderboard-rsg.leaderboard-ranked .leaderboard-season-label {
-  flex-basis: 2.3ch;
-}
-
-.leaderboard-rsg.leaderboard-draftout .leaderboard-season-label {
-  flex-basis: 3.7ch;
-}
-
 .leaderboard-rsg .rsg-add-time-button {
   display: inline-flex;
   flex: 0 0 auto;
@@ -422,8 +336,9 @@
 .leaderboard-rsg .leaderboard-table tbody td.time {
   padding: 0.8rem 1rem 0.8rem 0;
   text-align: right;
-  font-weight: bold;
-  font-size: 1.05rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 1rem;
   color: #8ba4ff;
   white-space: nowrap;
 }
@@ -444,21 +359,12 @@
 }
 
 .leaderboard-rsg .leaderboard-table tbody td.player-name {
+  font-family: 'Poppins', sans-serif;
   font-weight: 500;
   font-size: 0.95rem;
   color: #d8deed;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.leaderboard-rsg .leaderboard-table tbody td.time {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 800;
-  font-size: 1rem;
-  color: #8ba4ff;
-  text-align: right;
-  padding-right: 1rem;
   white-space: nowrap;
 }
 

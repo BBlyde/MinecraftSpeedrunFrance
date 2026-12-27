@@ -1291,28 +1291,28 @@ function MrmPredictionS11({ season = 11 }) {
       <PredictionAuthBanner visible={authChecked && !discordUser && !readOnly} />
       {leikyNoticeOpen
         ? createPortal(
-            <div className="mrm-prediction-info-modal">
-              <div
-                className="mrm-prediction-info-modal-card"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="leiky-lcq-notice-title"
-              >
-                <p id="leiky-lcq-notice-title">
+          <div className="mrm-prediction-info-modal">
+            <div
+              className="mrm-prediction-info-modal-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="leiky-lcq-notice-title"
+            >
+              <p id="leiky-lcq-notice-title">
                   ⚠️ Leiky ne participe plus au LCQ. Tes choix ont été modifiés donc pense bien à vérifier tes pronostiques.
-                </p>
-                <button
-                  ref={leikyNoticeButtonRef}
-                  type="button"
-                  className="mrm-prediction-info-modal-close"
-                  onClick={dismissLeikyNotice}
-                >
+              </p>
+              <button
+                ref={leikyNoticeButtonRef}
+                type="button"
+                className="mrm-prediction-info-modal-close"
+                onClick={dismissLeikyNotice}
+              >
                   Compris
-                </button>
-              </div>
-            </div>,
-            document.body,
-          )
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
         : null}
       {isGlobalLocked ? (
         <div className="mrm-prediction-auth-banner mrm-prediction-auth-banner--locks" role="status">

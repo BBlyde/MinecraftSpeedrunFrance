@@ -1,3 +1,7 @@
+.leaderboard-draftout {
+  --period-label-width: 3.7ch;
+}
+
 .leaderboard-draftout .rank-tooltip-text {
   font-family: 'Poppins', sans-serif;
 }
