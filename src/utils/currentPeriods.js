@@ -1,0 +1,2 @@
+export const CURRENT_RANKED_SEASON = 12
+export const CURRENT_DRAFTOUT_ERA = 2

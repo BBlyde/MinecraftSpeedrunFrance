@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { useSearchParams } from 'react-router-dom'
+import '../Mrm/Mrm.css'
 import './Tournament.css'
 import { minecraftHeadIdentifier, minecraftHeadUrl } from '../../utils/minecraftHead'
 import { tournamentArchives } from './tournamentArchives'
@@ -57,7 +59,8 @@ function Tournament() {
   const [tournaments, setTournaments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [openSlug, setOpenSlug] = useState(null)
+  const [searchParams] = useSearchParams()
+  const [openSlug, setOpenSlug] = useState(() => searchParams.get('archive'))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -89,73 +92,74 @@ function Tournament() {
   }, [])
 
   return (
-    <div className="d-flex flex-column align-items-center text-white tournament-container">
-      <div className="tournament-header">
-        <div className="tournament-title-row">
-          <span className="tournament-title">ARCHIVES TOURNOIS</span>
+    <div className="d-flex flex-column align-items-center text-white mrm-container tournament-container">
+      <div className="tournament-content">
+        <div className="mrm-header tournament-header">
+          <h1 className="mrm-title">
+            <span>ARCHIVES TOURNOIS</span>
+          </h1>
         </div>
-        <span className="tournament-subtitle">Résultats des tournois communautaires MSF</span>
-      </div>
 
-      <div className="section-divider" />
+        <div className="tournament-archive-content">
+          {loading && <div className="loading">Chargement des archives...</div>}
+          {error && <div className="error">{error}</div>}
 
-      {loading && <div className="loading">Chargement des archives...</div>}
-      {error && <div className="error">{error}</div>}
+          {!loading && !error && (
+            <div className="tournament-archive-list">
+              {tournaments.map((tournament) => {
+                const isOpen = openSlug === tournament.gid
+                return (
+                  <div className={`tournament-card${isOpen ? ' open' : ''}`} key={tournament.gid}>
+                    <button
+                      className="tournament-card-header"
+                      onClick={() => setOpenSlug(isOpen ? null : tournament.gid)}
+                      aria-expanded={isOpen}
+                    >
+                      <span className="tournament-card-title">{tournament.title}</span>
+                      {tournament.date && <span className="tournament-card-date">{tournament.date}</span>}
+                      <span className={`tournament-card-chevron${isOpen ? ' expanded' : ''}`} />
+                    </button>
 
-      {!loading && !error && (
-        <div className="tournament-archive-list">
-          {tournaments.map((tournament) => {
-            const isOpen = openSlug === tournament.gid
-            return (
-              <div className={`tournament-card${isOpen ? ' open' : ''}`} key={tournament.gid}>
-                <button
-                  className="tournament-card-header"
-                  onClick={() => setOpenSlug(isOpen ? null : tournament.gid)}
-                  aria-expanded={isOpen}
-                >
-                  <span className="tournament-card-title">{tournament.title}</span>
-                  {tournament.date && <span className="tournament-card-date">{tournament.date}</span>}
-                  <span className={`tournament-card-chevron${isOpen ? ' expanded' : ''}`} />
-                </button>
-
-                {isOpen && (
-                  <div className="tournament-card-body">
-                    {tournament.players.length === 0 ? (
-                      <p className="no-data">Aucune donnée disponible</p>
-                    ) : (
-                      <table className="leaderboard-table">
-                        <thead>
-                          <tr>
-                            <th className="rank">#</th>
-                            <th className="player-name">Joueur(s)</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {tournament.players.map(({ name, firstPlayerId, secondPlayerId }, index) => {
-                            const runnerNames = name.split(/\s*&\s*/)
-                            return (
-                            <tr className="rank-row" key={`${tournament.gid}-${index}`}>
-                              <td className="rank"><span className={`rank-number rank-${index + 1}`}>{index + 1}</span></td>
-                              <td className="player-name">
-                                <span className="player-name-inner">
-                                  <img src={minecraftHeadUrl(minecraftHeadIdentifier(firstPlayerId, runnerNames[0]), 24)} alt="" className="player-head" />
-                                  {secondPlayerId && <img src={minecraftHeadUrl(minecraftHeadIdentifier(secondPlayerId, runnerNames[1]), 24)} alt="" className="player-head" />}
-                                  <span className="player-username">{name}</span>
-                                </span>
-                              </td>
-                            </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
+                    {isOpen && (
+                      <div className="tournament-card-body">
+                        {tournament.players.length === 0 ? (
+                          <p className="no-data">Aucune donnée disponible</p>
+                        ) : (
+                          <table className="leaderboard-table">
+                            <thead>
+                              <tr>
+                                <th className="rank">#</th>
+                                <th className="player-name">RUNNER</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {tournament.players.map(({ name, firstPlayerId, secondPlayerId }, index) => {
+                                const runnerNames = name.split(/\s*&\s*/)
+                                return (
+                                  <tr className="rank-row" key={`${tournament.gid}-${index}`}>
+                                    <td className="rank"><span className="rank-number">{index + 1}</span></td>
+                                    <td className="player-name">
+                                      <span className="player-name-inner">
+                                        <img src={minecraftHeadUrl(minecraftHeadIdentifier(firstPlayerId, runnerNames[0]), 24)} alt="" className="player-head" />
+                                        {secondPlayerId && <img src={minecraftHeadUrl(minecraftHeadIdentifier(secondPlayerId, runnerNames[1]), 24)} alt="" className="player-head" />}
+                                        <span className="player-username">{name}</span>
+                                      </span>
+                                    </td>
+                                  </tr>
+                                )
+                              })}
+                            </tbody>
+                          </table>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-            )
-          })}
+                )
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

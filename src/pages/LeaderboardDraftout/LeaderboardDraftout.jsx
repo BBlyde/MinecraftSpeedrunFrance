@@ -2,10 +2,13 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import './LeaderboardDraftout.css'
+import '../LeaderboardRsg/LeaderboardRsg.css'
+import PeriodStepper from '../../components/PeriodStepper/PeriodStepper'
+import { CURRENT_DRAFTOUT_ERA } from '../../utils/currentPeriods'
 import { minecraftHeadUrl } from '../../utils/minecraftHead'
+import { getCachedLeaderboardData } from '../../utils/leaderboardCache'
 
 const API_URL = '/api/draftout/stats'
-const CURRENT_ERA = 2
 
 function formatTime(ms) {
   if (!ms) return '-'
@@ -22,10 +25,11 @@ function LeaderboardDraftout() {
   const [error, setError] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [hoveredPlayer, setHoveredPlayer] = useState(null)
+  const [isRankTooltipHovered, setIsRankTooltipHovered] = useState(false)
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 })
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const era = parseInt(searchParams.get('era') || CURRENT_ERA, 10)
+  const era = parseInt(searchParams.get('era') || CURRENT_DRAFTOUT_ERA, 10)
 
   const handleRowMouseEnter = useCallback((player, e) => {
     setHoveredPlayer(player)
@@ -41,7 +45,27 @@ function LeaderboardDraftout() {
   }, [])
 
   useEffect(() => {
-    fetchLeaderboard(era)
+    let active = true
+    const fetchLeaderboard = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const rows = await getCachedLeaderboardData(`draftout:era:${era}`, async () => {
+          const response = await axios.get(`${API_URL}?era=${era}`)
+          return response.data.rows
+        })
+        if (active) setPlayers(rows)
+      } catch {
+        if (active) setError('Erreur de récupération du classement')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void fetchLeaderboard()
+    return () => {
+      active = false
+    }
   }, [era])
 
   useEffect(() => {
@@ -51,41 +75,27 @@ function LeaderboardDraftout() {
     setFilteredPlayers(filtered)
   }, [searchTerm, players])
 
-  const fetchLeaderboard = async (era) => {
-    try {
-      setLoading(true)
-      const response = await axios.get(`${API_URL}?era=${era}`)
-      setPlayers(response.data.rows)
-      setLoading(false)
-    } catch (err) {
-      setError('Erreur de récupération du classement')
-      setLoading(false)
-    }
-  }
-
   return (
-    <div className="leaderboard-draftout">
+    <div className="leaderboard-rsg leaderboard-draftout">
       <div className="leaderboard-container">
         <div className="leaderboard-header">
-          <h1 className="draftout-title-row">
-            <button
-              className="season-arrow"
-              onClick={() => era > 1 && navigate(`/leaderboard/draftout?era=${era - 1}`)}
-              disabled={era <= 1}
-              aria-label="Saison précédente"
-            >&lt;</button>
-            <span className="draftout-title">CLASSEMENT DRAFTOUT</span><span className="draftout-season"> ERA {era}</span>
-            <button
-              className="season-arrow"
-              onClick={() => era < CURRENT_ERA && navigate(`/leaderboard/draftout?era=${era + 1}`)}
-              disabled={era >= CURRENT_ERA}
-              aria-label="Saison suivante"
-            >&gt;</button>
+          <h1>
+            <img className="leaderboard-title-logo" src="/draftout.png" alt="" />
+            <span className="leaderboard-title-period">
+              <span>CLASSEMENT DRAFTOUT</span>
+              <PeriodStepper
+                label={`ERA${era}`}
+                value={era}
+                min={1}
+                max={CURRENT_DRAFTOUT_ERA}
+                onChange={(next) => navigate(`/leaderboard/draftout?era=${next}`)}
+                nextLabel="Ère suivante"
+                previousLabel="Ère précédente"
+              />
+            </span>
           </h1>
-          <span className="info">Mode de jeu <a href="https://draftoutmc.com/leaderboard?metric=elo" target="_blank" rel="noopener noreferrer">Draftout</a> 26.1</span>
+          <p className="leaderboard-subtitle">Mode de jeu <a href="https://draftoutmc.com/leaderboard?metric=elo" target="_blank" rel="noopener noreferrer">Draftout</a> 26.4.1</p>
         </div>
-
-        <div className="section-divider" />
 
         {loading && <div className="loading">Chargement du classement...</div>}
         {error && <div className="error">{error}</div>}
@@ -96,7 +106,7 @@ function LeaderboardDraftout() {
               <div className="search-wrapper">
                 <input
                   type="text"
-                  placeholder="Rechercher un joueur..."
+                  placeholder="Rechercher un runner..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="search-input"
@@ -134,7 +144,7 @@ function LeaderboardDraftout() {
                         onMouseLeave={handleRowMouseLeave}
                       >
                         <td className="rank">
-                          <span className={`rank-number rank-${player.rank}`}>{player.rank}</span>
+                          <span className="rank-number">{player.rank}</span>
                         </td>
                         <td className="player-name">
                           <span className="player-name-inner">
@@ -148,8 +158,12 @@ function LeaderboardDraftout() {
                         </td>
                         <td className="score">
                           <div className="score-inner">
-                            <span className="rank-badge-tooltip">
-                              <span className="elo-value" style={{ color: player.rankColor }}>{player.elo}</span>
+                            <span
+                              className="rank-badge-tooltip"
+                              onMouseEnter={() => setIsRankTooltipHovered(true)}
+                              onMouseLeave={() => setIsRankTooltipHovered(false)}
+                            >
+                              <span className="elo-value">{player.elo}</span>
                               <span className="rank-tooltip-text">{player.rankName}</span>
                             </span>
                           </div>
@@ -164,7 +178,7 @@ function LeaderboardDraftout() {
         )}
       </div>
 
-      {hoveredPlayer && (
+      {hoveredPlayer && !isRankTooltipHovered && (
         <div
           className="row-stats-tooltip rst-draftout"
           style={{ left: tooltipPos.x + 18, top: tooltipPos.y + 18 }}

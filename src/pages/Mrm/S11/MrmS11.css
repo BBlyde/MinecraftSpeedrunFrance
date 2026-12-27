@@ -7,12 +7,18 @@
 .container {
     display: flex;
     flex-direction: column;
+    gap: 2.75rem;
 }
 
 .container-first {
     display: flex;
     align-items: center;
     min-width: 0;
+}
+
+.container-first--bracket-podium {
+    flex-direction: column;
+    gap: 2.75rem;
 }
 
 .container-third {
@@ -22,13 +28,19 @@
     align-items: center;
 }
 
+.container-third > .rules-section-title {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+}
+
 .mrm-playoffs {
     width: 100%;
     min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem 0;
+    padding: 3rem 0 0;
 }
 
 .playoffs-title {
@@ -43,6 +55,207 @@
 .main-bracket {
     display: flex;
     align-items: stretch;
+}
+
+.main-bracket--centered {
+    min-width: 1088px;
+    min-height: 430px;
+}
+
+.bracket-half {
+    display: flex;
+    flex: 1 1 0;
+    align-items: stretch;
+    min-width: 0;
+}
+
+.bracket-half > .bracket-round {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.main-bracket--centered > .bracket-round-final {
+    flex: 0 0 152px;
+    min-width: 152px;
+}
+
+.main-bracket--centered .bracket-round-16 .match,
+.main-bracket--centered .bracket-round-qf .match,
+.main-bracket--centered .bracket-round-sf .match,
+.main-bracket--centered .bracket-round-final .match {
+    width: 128px;
+    min-width: 128px;
+}
+
+.main-bracket--centered .bracket-slot {
+    padding: 0 0.75rem;
+}
+
+.main-bracket--centered .bracket-slot::before,
+.main-bracket--centered .bracket-slot::after {
+    width: 0.75rem;
+}
+
+.main-bracket--centered .bracket-round-16 .bracket-column {
+    row-gap: 0.75rem;
+}
+
+.main-bracket--centered .player {
+    height: 34px;
+    padding: 0 0.7rem;
+    font-size: 0.78rem;
+}
+
+.main-bracket--centered .player .player-info {
+    gap: 0.45rem;
+}
+
+.main-bracket--centered .match .player-head,
+.main-bracket--centered .match .mrm-bracket-head {
+    width: 20px;
+    height: 20px;
+}
+
+.main-bracket--centered .player-score {
+    font-size: 0.72rem;
+}
+
+.main-bracket--centered .round-label {
+    font-size: 0.58rem;
+    letter-spacing: 1.2px;
+}
+
+.main-bracket--centered .bracket-round-final .bracket-round-body {
+    transform: none;
+}
+
+.main-bracket--centered .bracket-round-sf .round-label {
+    position: absolute;
+    top: 8.4rem;
+}
+
+.main-bracket--centered .bracket-round-final .bracket-slot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 1.25rem;
+    height: 2px;
+    background: #3a3a3a;
+    transform: translateY(-50%);
+}
+
+.bracket-half-right .bracket-connectors {
+    right: auto;
+    left: 0;
+}
+
+.bracket-half-right .bracket-round-16 .bracket-slot::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1.25rem;
+    height: 2px;
+    background: #3a3a3a;
+    transform: translateY(-50%);
+}
+
+.bracket-half-right .bracket-round-16 .bracket-slot::after {
+    display: none;
+}
+
+/* Les traits sont translucides : chacun doit s'arrêter pile contre son voisin, sans le chevaucher. */
+.main-bracket.main-bracket--centered .bracket-column .bracket-slot::before {
+    left: 0;
+    width: 0.75rem;
+}
+
+.main-bracket.main-bracket--centered .bracket-column .bracket-slot::after {
+    right: 0;
+    width: 0.75rem;
+}
+
+/* Vers un trait vertical : s'arrête contre lui */
+.main-bracket.main-bracket--centered .bracket-half-left .bracket-round-16 .bracket-slot::after,
+.main-bracket.main-bracket--centered .bracket-half-left .bracket-round-qf .bracket-slot::after {
+    right: 2px;
+    width: calc(0.75rem - 2px);
+}
+
+.main-bracket.main-bracket--centered .bracket-half-right .bracket-round-16 .bracket-slot::before,
+.main-bracket.main-bracket--centered .bracket-half-right .bracket-round-qf .bracket-slot::before {
+    left: 2px;
+    width: calc(0.75rem - 2px);
+}
+
+/* Depuis un trait vertical : franchit les 4px qui séparent deux rounds */
+.main-bracket.main-bracket--centered .bracket-half-left .bracket-round-qf .bracket-slot::before,
+.main-bracket.main-bracket--centered .bracket-half-left .bracket-round-sf .bracket-slot::before {
+    left: -4px;
+    width: calc(0.75rem + 4px);
+}
+
+.main-bracket.main-bracket--centered .bracket-half-right .bracket-round-qf .bracket-slot::after,
+.main-bracket.main-bracket--centered .bracket-half-right .bracket-round-sf .bracket-slot::after {
+    right: -4px;
+    width: calc(0.75rem + 4px);
+}
+
+.main-bracket.main-bracket--centered .bracket-round-final .bracket-slot::before {
+    left: -2px;
+    width: calc(0.75rem + 2px);
+}
+
+.main-bracket.main-bracket--centered .bracket-round-final .bracket-slot::after {
+    right: -2px;
+    width: calc(0.75rem + 2px);
+}
+
+.main-bracket--centered .bracket-half-right .bracket-round-16 .bracket-slot::before,
+.main-bracket--centered .bracket-round-final .bracket-slot::after {
+    background-color: rgba(75, 105, 202, 0.6);
+}
+
+.main-bracket--centered .bracket-round-16 .bracket-connector-line:nth-child(1) {
+    top: calc(12.5% - 5.5px);
+    height: calc(25% + 5px);
+}
+
+.main-bracket--centered .bracket-round-16 .bracket-connector-line:nth-child(2) {
+    top: calc(62.5% + 0.5px);
+    height: calc(25% + 5px);
+}
+
+.main-bracket--centered .bracket-round-qf .bracket-connector-line:nth-child(1) {
+    top: calc(25% - 1px);
+    height: calc(50% + 2px);
+}
+
+.main-bracket--centered .bracket-third-place {
+    position: absolute;
+    top: calc(50% + 2.25rem);
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+}
+
+.main-bracket--centered .bracket-round-qf .round-label {
+    top: 3.4rem;
+}
+
+.main-bracket--centered .bracket-round-final .round-label-finale {
+    top: calc(50% - 2.72rem);
+}
+
+.main-bracket--centered .match-third-place {
+    width: 128px;
+    max-width: 128px;
+}
+
+.main-bracket--centered .third-place-connector {
+    margin-top: -8px;
+    margin-bottom: -36px;
 }
 
 .round-label {
@@ -277,6 +490,10 @@
     margin-top: 0.3rem;
 }
 
+.third-place-connector {
+    margin-top: -10px;
+}
+
 .round-label-highlight {
     color: #7C509B;
     text-shadow: 0 0 8px rgba(124, 80, 155, 0.6);
@@ -292,7 +509,22 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 3rem;
+    padding-bottom: 0;
+}
+
+.main-bracket--centered > .bracket-round-final > .mrm-podium {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    width: max-content;
+    padding: 0;
+    transform: translateX(-50%) scale(0.85);
+    transform-origin: top center;
+}
+
+.main-bracket--centered > .bracket-round-final > .mrm-podium .podium-wrapper {
+    margin: 0;
 }
 
 @media (min-width: 991px) and (max-width: 1599px) {
@@ -303,19 +535,17 @@
     }
 
     .mrm-playoffs {
-        order: 1;
         overflow-x: auto;
         max-width: 100%;
         width: 100%;
-        padding: 1rem 0 0;
+        padding: 2rem 0 0;
     }
 
     .mrm-playoffs .main-bracket {
-        min-width: 900px;
+        min-width: 1088px;
     }
 
     .mrm-podium {
-        order: 2;
         width: 100%;
         padding: 0;
     }
@@ -329,7 +559,6 @@
 @media (min-width: 991px) {
     .container-first {
         justify-content: center;
-        gap: 0;
     }
 
     .mrm-playoffs {
@@ -716,16 +945,15 @@
     }
 
     .mrm-playoffs {
-        order: 1;
         overflow-x: auto;
         max-width: 100%;
         width: 100%;
-        padding: 1rem 0 0;
+        padding: 2rem 0 0;
         -webkit-overflow-scrolling: touch;
     }
 
     .mrm-playoffs .main-bracket {
-        min-width: 900px;
+        min-width: 1088px;
     }
 
     .group-table {
@@ -733,12 +961,10 @@
     }
 
     .container-second {
-        margin-top: 2.75rem;
         width: 100%;
     }
 
     .mrm-podium {
-        order: 2;
         padding-bottom: 0;
         padding-top: 0;
     }
@@ -798,11 +1024,11 @@
 
 @media (max-width: 480px) {
     .mrm-playoffs {
-        padding: 0.75rem 0 0;
+        padding: 1.75rem 0 0;
     }
 
     .mrm-playoffs .main-bracket {
-        min-width: 860px;
+        min-width: 1088px;
     }
 
     .mrm-podium {
@@ -938,5 +1164,25 @@
 
 .group-table-lcq tbody tr.row-qualify td {
     background-color: var(--qualified-row-background);
+}
+
+.container-first > .mrm-podium {
+    display: none;
+}
+
+/* Sur mobile, le podium au milieu de l'arbre est hors écran : on l'affiche au-dessus */
+@media (max-width: 700px) {
+    .container-first {
+        gap: 0;
+    }
+
+    .container-first > .mrm-podium {
+        display: flex;
+        margin: 0;
+    }
+
+    .main-bracket--centered > .bracket-round-final > .mrm-podium {
+        display: none;
+    }
 }
 }

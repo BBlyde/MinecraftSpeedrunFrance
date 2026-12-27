@@ -21,6 +21,7 @@ import '../MrmPrediction.css'
 import '../../Mrm/S10/MrmS10.css'
 import { reconcileOrder } from '../../Mrm/mrmPredictionStorage'
 import MrmPronosLeaderboard from '../../Mrm/MrmPronosLeaderboard'
+import MrmPredictionScoring from '../MrmPredictionScoring'
 import { discordAvatarUrl, discordDisplayName } from '../../../utils/discordUser'
 import { predictionApiUrl } from '../../../utils/predictionApi'
 import { predictionPagePath } from '../predictionSeason'
@@ -49,6 +50,16 @@ import {
 } from '../predictionUi'
 
 const mrmPredictionApiUrl = predictionApiUrl('/prediction/mrm')
+const SCORING_SECTIONS = [
+  {
+    title: 'Phase de groupes',
+    items: ['Position exacte: +4', "Écart d'une place: +2", 'Écart de deux places: +1'],
+  },
+  {
+    title: 'Phase finale',
+    items: ['Demi-finale: +4 (Bonus score +6)', 'Petite finale: +6 (Bonus score +8)', 'Finale: +8 (Bonus score +10)'],
+  },
+]
 
 function normalizeOfficialState(rawOfficial) {
   const data = rawOfficial && typeof rawOfficial === 'object' ? rawOfficial : null
@@ -249,8 +260,6 @@ function SortableGroupTable({
   baseline,
   order,
   onOrderChange,
-  titleClassName,
-  groupTitle,
   interactionsEnabled,
   isLocked = false,
   getRowResultClass = null,
@@ -279,7 +288,6 @@ function SortableGroupTable({
   return (
     <div className={`group-table group-table-${groupNum} ${isLocked ? 'mrm-group-table--locked' : ''}`}>
       <div className="group-table-scroll">
-        <div className={`group-title ${titleClassName}`}>{groupTitle}</div>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -291,14 +299,14 @@ function SortableGroupTable({
             <thead>
               <tr>
                 <th className="col-rank">#</th>
-                <th className="col-player">Runner</th>
+                <th className="col-player">RUNNER</th>
                 <th>S1</th>
                 <th>S2</th>
                 <th>S3</th>
                 <th>S4</th>
                 <th>S5</th>
                 <th>S6</th>
-                <th>Total</th>
+                <th>TOTAL</th>
               </tr>
             </thead>
             <tbody>
@@ -316,19 +324,18 @@ function SortableGroupTable({
                       dragDisabled={!interactionsEnabled}
                       resultClass={resultClass}
                     >
-                      <td className="col-rank">{rank + 1}</td>
-                      <td className="col-player">
+                      <td className="col-rank" data-label="#">{rank + 1}</td>
+                      <td className="col-player" data-label="Runner">
                         <img src={mcHeadUrl(p.uuid)} alt="" className="player-head" />
-                        &nbsp; &nbsp;
-                        {p.name}
+                        <span className="mrm-prediction-group-player-name">{p.name}</span>
                       </td>
-                      <td>{p.s1}</td>
-                      <td>{p.s2}</td>
-                      <td>{p.s3}</td>
-                      <td>{p.s4}</td>
-                      <td>{p.s5}</td>
-                      <td>{p.s6}</td>
-                      <td className="col-pts">{p.total}</td>
+                      <td data-label="S1">{p.s1}</td>
+                      <td data-label="S2">{p.s2}</td>
+                      <td data-label="S3">{p.s3}</td>
+                      <td data-label="S4">{p.s4}</td>
+                      <td data-label="S5">{p.s5}</td>
+                      <td data-label="S6">{p.s6}</td>
+                      <td className="col-pts" data-label="Total">{p.total}</td>
                     </SortableGroupRow>
                   )
                 })}
@@ -365,8 +372,6 @@ function MrmPredictionS10({ season = 10 }) {
   const [finalScore, setFinalScore] = useState(() => [0, 0])
   const [tournamentBracket, setTournamentBracket] = useState(null)
   const [hydrated, setHydrated] = useState(false)
-  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false)
-  const [isScoringOpen, setIsScoringOpen] = useState(false)
   const [lockInfo, setLockInfo] = useState(DEFAULT_LOCK_STATE)
   const [finishedInfo, setFinishedInfo] = useState(DEFAULT_FINISHED_STATE)
   const [officialInfo, setOfficialInfo] = useState(null)
@@ -389,16 +394,6 @@ function MrmPredictionS10({ season = 10 }) {
   const isThirdPlaceLocked = isLegacyPlayoffsLocked || lockInfo.thirdPlace.locked === true || finishedInfo.thirdPlace
   const isFinalLocked = isLegacyPlayoffsLocked || lockInfo.final.locked === true || finishedInfo.final
   const isAnyPlayoffPhaseLocked = isSemi1Locked || isSemi2Locked || isThirdPlaceLocked || isFinalLocked
-  const groupsStatusText = readOnly
-    ? 'Classement en lecture seule'
-    : isGroup1Locked && isGroup2Locked
-      ? 'Les groupes sont verrouillés : le classement n’est plus modifiable.'
-      : isGroup1Locked
-        ? 'Le groupe 1 est verrouillé ; seul le groupe 2 reste modifiable.'
-        : isGroup2Locked
-          ? 'Le groupe 2 est verrouillé ; seul le groupe 1 reste modifiable.'
-          : 'Fais glisser les lignes pour définir ton classement'
-
   const globalLockAtLabel = useMemo(() => formatLockDateLabel(lockInfo.global.lockAt), [lockInfo.global.lockAt])
 
   const viewProfileLabel = useMemo(() => {
@@ -1218,92 +1213,57 @@ function MrmPredictionS10({ season = 10 }) {
         </div>
       ) : null}
 
-      <div className="mrm-prediction-content-wrap">
-        <aside className="mrm-prediction-scoring-shell" aria-label="Barème des pronostiques">
-          <button
-            type="button"
-            className="mrm-prediction-scoring-toggle"
-            aria-expanded={isScoringOpen}
-            aria-controls="mrm-prediction-scoring-panel"
-            aria-label={isScoringOpen ? 'Masquer le barème pronos' : 'Afficher le barème pronos'}
-            onClick={() => setIsScoringOpen((open) => !open)}
-          >
-            {isScoringOpen ? 'Masquer le barème' : 'Barème pronos'}
-          </button>
-          <div
-            id="mrm-prediction-scoring-panel"
-            className={[
-              'mrm-prediction-scoring-panel',
-              isScoringOpen ? 'mrm-prediction-scoring-panel--open' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <div className="mrm-prediction-scoring-card">
-              <div className="mrm-prediction-scoring-header">BARÈME PRONOS</div>
-              <div className="mrm-prediction-scoring-body">
-                <p className="mrm-prediction-scoring-section">Phase de groupes</p>
-                <ul className="mrm-prediction-scoring-list">
-                  <li>Position exacte: +4</li>
-                  <li>Écart d'une place: +2</li>
-                  <li>Écart de deux places: +1</li>
-                </ul>
-                <p className="mrm-prediction-scoring-section">Phase finale</p>
-                <ul className="mrm-prediction-scoring-list">
-                  <li>Demi-finale: +4 (Bonus score +6)</li>
-                  <li>Petite finale: +6 (Bonus score +8)</li>
-                  <li>Finale: +8 (Bonus score +10)</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </aside>
-        <aside className="mrm-prediction-leaderboard-shell">
-          <button
-            type="button"
-            className="mrm-prediction-leaderboard-toggle"
-            aria-expanded={isLeaderboardOpen}
-            aria-controls="mrm-prediction-leaderboard-panel"
-            aria-label={
-              isLeaderboardOpen
-                ? 'Masquer le classement des pronostiques'
-                : 'Afficher le classement des pronostiques'
-            }
-            onClick={() => setIsLeaderboardOpen((open) => !open)}
-          >
-            {isLeaderboardOpen ? 'Masquer le classement' : 'Classement pronos'}
-          </button>
-          <div
-            id="mrm-prediction-leaderboard-panel"
-            className={[
-              'mrm-prediction-leaderboard-panel',
-              isLeaderboardOpen ? 'mrm-prediction-leaderboard-panel--open' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <MrmPronosLeaderboard
-              highlightUserId={readOnly ? viewDiscordId : (discordUser?.id ?? null)}
-              event="mrm"
-              season={season}
-            />
-          </div>
-        </aside>
+      <div className="mrm-s10 mrm-s10-prediction mrm-prediction-content-wrap">
+        <div className="mrm-prediction-playoffs-tools">
+          <MrmPredictionScoring sections={SCORING_SECTIONS} />
+          <MrmPronosLeaderboard
+            highlightUserId={readOnly ? viewDiscordId : (discordUser?.id ?? null)}
+            event="mrm"
+            season={season}
+          />
+        </div>
         <div className="container">
           <div className="container-first">
-            <div className={`mrm-playoffs ${isAnyPlayoffPhaseLocked ? 'mrm-playoffs--locked' : ''}`}>
-              <div className="mrm-prediction-playoffs-head">
-                <h2 className="playoffs-title">PHASE FINALE</h2>
-              </div>
-              <div className="bracket">
-                <div className="bracket-labels">
-                  <div className="round-label">DEMI-FINALE 1</div>
-                  <div className="round-label-spacer" />
-                  <div className="round-label round-label-finale">FINALE</div>
-                  <div className="round-label-spacer" />
-                  <div className="round-label">DEMI-FINALE 2</div>
+            <div className="mrm-podium">
+              <div className="podium-wrapper">
+                <div className="podium-player podium-second">
+                  <div className="podium-head">
+                    <img src={secondPlayer ? mcHeadUrl(secondPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
+                  </div>
+                  <div className="podium-name">{secondPlayer?.name ?? 'TBD'}</div>
+                  <div className="podium-block podium-block-second">
+                    <span className="podium-rank">2</span>
+                  </div>
                 </div>
-                <div className="bracket-matches">
+                <div className="podium-player podium-first">
+                  <div className="podium-head podium-head-winner">
+                    <svg className="podium-crown" viewBox="0 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
+                      <path d="M2 15V7H5V10H8V12H11V13H14V6H17V9H20V10H22V6H23V4H25V6H26V10H28V9H31V6H34V13H37V12H40V10H43V7H46V15H43V18H5V15Z" fill="#F5B91B" />
+                      <path d="M2 15H46V18H2Z" fill="#C78313" />
+                      <path d="M6 15H42V16H6Z" fill="#FFE58A" />
+                      <path d="M10 12H13V14H10ZM22 7H26V9H22ZM35 12H38V14H35Z" fill="#E85D5D" />
+                    </svg>
+                    <img src={firstPlayer ? mcHeadUrl(firstPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
+                  </div>
+                  <div className="podium-name">{firstPlayer?.name ?? 'TBD'}</div>
+                  <div className="podium-block podium-block-first">
+                    <span className="podium-rank">1</span>
+                  </div>
+                </div>
+                <div className="podium-player podium-third">
+                  <div className="podium-head">
+                    <img src={thirdPlayer ? mcHeadUrl(thirdPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
+                  </div>
+                  <div className="podium-name">{thirdPlayer?.name ?? 'TBD'}</div>
+                  <div className="podium-block podium-block-third">
+                    <span className="podium-rank">3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={`mrm-playoffs ${isAnyPlayoffPhaseLocked ? 'mrm-playoffs--locked' : ''}`}>
+            <div className="bracket">
+              <div className="bracket-matches">
                   <div className={`match ${isSemi1Locked ? 'match--locked' : ''}`}>
                     <BracketScoredPlayerRow
                       pid={bracketDisplayPid(semi1BracketPair.pid0)}
@@ -1344,7 +1304,7 @@ function MrmPredictionS10({ season = 10 }) {
                       resultsRevealed={playoffsSemi1Scored}
                     />
                   </div>
-                  <div className="connector connector-left" />
+                  <div className="connector" />
                   <div className={`match match-final ${isFinalLocked ? 'match-final--locked' : ''}`}>
                     <BracketScoredPlayerRow
                       pid={bracketDisplayPid(finalistIds[0])}
@@ -1385,7 +1345,7 @@ function MrmPredictionS10({ season = 10 }) {
                       resultsRevealed={playoffsFinalScored}
                     />
                   </div>
-                  <div className="connector connector-right" />
+                  <div className="connector" />
                   <div className={`match ${isSemi2Locked ? 'match--locked' : ''}`}>
                     <BracketScoredPlayerRow
                       pid={bracketDisplayPid(semi2BracketPair.pid0)}
@@ -1428,12 +1388,11 @@ function MrmPredictionS10({ season = 10 }) {
                   </div>
                 </div>
                 <div className="third-place-wrapper">
-                  <svg className="third-place-connectors" width="546" height="95" viewBox="0 0 546 95" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M 173 0 L 174 88 L 198 88" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" fill="none" />
-                    <path d="M 373 0 L 372 88 L 348 88" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" fill="none" />
+                  <svg className="third-place-connectors" width="1088" height="95" viewBox="0 0 1088 95" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M 390 0 L 390 75.6 L 480 75.6" pathLength="165" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" fill="none" />
+                    <path d="M 698 0 L 698 75.6 L 608 75.6" pathLength="165" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" fill="none" />
                   </svg>
                   <div className="bracket-third-place">
-                    <div className="round-label round-label-third">PETITE FINALE</div>
                     <div className={`match match-third-place ${isThirdPlaceLocked ? 'match--locked' : ''}`}>
                       <BracketScoredPlayerRow
                         pid={bracketDisplayPid(petiteFinaleMatchIds[0])}
@@ -1489,55 +1448,12 @@ function MrmPredictionS10({ season = 10 }) {
               </div>
             </div>
 
-            <div className="mrm-podium">
-              <h2 className="podium-title">PODIUM</h2>
-              <div className="podium-wrapper">
-                <div className="podium-player podium-second">
-                  <div className="podium-head">
-                    <img src={secondPlayer ? mcHeadUrl(secondPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-                  </div>
-                  <div className="podium-name">{secondPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-second">
-                    <span className="podium-rank">2</span>
-                  </div>
-                </div>
-                <div className="podium-player podium-first">
-                  <div className="podium-head podium-head-winner">
-                    <svg className="podium-crown" viewBox="0 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
-                      <path d="M2 15V7H5V10H8V12H11V13H14V6H17V9H20V10H22V6H23V4H25V6H26V10H28V9H31V6H34V13H37V12H40V10H43V7H46V15H43V18H5V15Z" fill="#F5B91B" />
-                      <path d="M2 15H46V18H2Z" fill="#C78313" />
-                      <path d="M6 15H42V16H6Z" fill="#FFE58A" />
-                      <path d="M10 12H13V14H10ZM22 7H26V9H22ZM35 12H38V14H35Z" fill="#E85D5D" />
-                    </svg>
-                    <img src={firstPlayer ? mcHeadUrl(firstPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-                  </div>
-                  <div className="podium-name">{firstPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-first">
-                    <span className="podium-rank">1</span>
-                  </div>
-                </div>
-                <div className="podium-player podium-third">
-                  <div className="podium-head">
-                    <img src={thirdPlayer ? mcHeadUrl(thirdPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-                  </div>
-                  <div className="podium-name">{thirdPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-third">
-                    <span className="podium-rank">3</span>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="container-second">
             <div className="mrm-groups">
               <div className="mrm-prediction-groups-head">
                 <h2 className="playoffs-title">PHASE DE GROUPES</h2>
-                <div className="mrm-prediction-hint-slot">
-                  <p className="mrm-prediction-hint">
-                    {groupsStatusText}
-                  </p>
-                </div>
               </div>
               <div className="groups-wrapper">
                 <SortableGroupTable
@@ -1545,8 +1461,6 @@ function MrmPredictionS10({ season = 10 }) {
                   baseline={g1}
                   order={order1}
                   onOrderChange={setOrder1}
-                  titleClassName="group-title-1"
-                  groupTitle="GROUPE 1"
                   interactionsEnabled={canEditGroup1}
                   isLocked={isGroup1Locked}
                   getRowResultClass={(baselineIdx, rank) =>
@@ -1557,8 +1471,6 @@ function MrmPredictionS10({ season = 10 }) {
                   baseline={g2}
                   order={order2}
                   onOrderChange={setOrder2}
-                  titleClassName="group-title-2"
-                  groupTitle="GROUPE 2"
                   interactionsEnabled={canEditGroup2}
                   isLocked={isGroup2Locked}
                   getRowResultClass={(baselineIdx, rank) =>

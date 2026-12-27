@@ -1,0 +1,71 @@
+.period-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+
+.period-label {
+  display: inline-flex;
+  flex: 0 0 var(--period-label-width, 2.3ch);
+  align-items: center;
+  color: #8ba4ff;
+  font-weight: 700;
+}
+
+.period-arrow-stack {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.period-arrow {
+  display: grid;
+  width: 1.5rem;
+  height: 0.85rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8ba4ff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.period-arrow:hover:not(:disabled) {
+  color: #fff;
+}
+
+.period-arrow:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.period-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.period-chevron {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+}
+
+.period-chevron-up {
+  transform: translateY(0.15em) rotate(225deg);
+}
+
+.period-chevron-down {
+  transform: translateY(-0.15em) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-arrow {
+    transition: none;
+  }
+}
