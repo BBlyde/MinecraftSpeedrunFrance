@@ -176,19 +176,34 @@ function Home() {
           <p className="home-event-description">
             Les <span className="home-event-highlight">meilleurs</span> <span className="home-event-highlight">speedrunners</span> francophones se retrouvent une nouvelle fois pour déterminer le <span className="home-event-highlight">champion</span> de la <span className="home-event-highlight">saison 12</span>
             <br />
-            La compétition est à retrouver en live sur twitch les <span className="home-event-highlight">30-31 janvier</span> et <span className="home-event-highlight">6-7 février 2027</span>
+            La compétition est à retrouver en live sur Twitch et sur YouTube les <span className="home-event-highlight">30-31 janvier</span> et <span className="home-event-highlight">6-7 février 2027</span>
           </p>
-          <a
-            className="home-event-button"
-            href="https://www.twitch.tv/minecraftspeedrunfrance"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
-            </svg>
-            Minecraft Speedrun France
-          </a>
+          <div className="home-event-buttons">
+            <a
+              className="home-event-button"
+              href="https://www.twitch.tv/minecraftspeedrunfrance"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Minecraft Speedrun France sur Twitch"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
+              </svg>
+              Minecraft Speedrun France
+            </a>
+            <a
+              className="home-event-button home-event-button-youtube"
+              href="https://www.youtube.com/@minecraftspeedrunfrance"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Minecraft Speedrun France sur YouTube"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.75 15.5V8.5l6.25 3.5-6.25 3.5z" />
+              </svg>
+              Minecraft Speedrun France
+            </a>
+          </div>
         </div>
       </section>
 

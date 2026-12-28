@@ -40,13 +40,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   margin-top: 2.5rem;
-  padding: 0.45rem 1rem;
+  padding: 0.8rem 1.4rem;
   border-radius: 4px;
   background: #5865f2;
   color: #fff;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 700;
   text-decoration: none;
   transition: background-color 0.2s ease, filter 0.2s ease;
@@ -54,8 +54,8 @@
 }
 
 .home-discord-button svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   fill: currentColor;
 }
 
@@ -139,6 +139,13 @@
   color: #91a8ff;
 }
 
+.home-event-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
 .home-event-button {
   display: inline-flex;
   align-items: center;
@@ -146,7 +153,6 @@
   gap: 0.65rem;
   min-width: 17rem;
   min-height: 3.9rem;
-  margin-top: 2.5rem;
   padding: 0.9rem 1.75rem;
   border: 0;
   border-radius: 4px;
@@ -171,6 +177,14 @@
   background: #772ce8;
   color: #fff;
   filter: brightness(1.05);
+}
+
+.home-event-button-youtube {
+  background: #e62117;
+}
+
+.home-event-button-youtube:hover {
+  background: #c51b12;
 }
 
 .home-event-button:focus-visible {

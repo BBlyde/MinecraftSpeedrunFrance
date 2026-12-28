@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import PeriodStepper from '../../components/PeriodStepper/PeriodStepper'
 import '../Mrm/Mrm.css'
@@ -10,18 +11,24 @@ import {
   predictionPagePath,
 } from './predictionSeason'
 
-const SEASON_COMPONENTS = {
-  10: MrmPredictionS10,
-  11: MrmPredictionS11,
-}
+const SEASONS = [10, 11]
 
 function MrmPrediction() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const [loadedSeasons, setLoadedSeasons] = useState(() => new Set())
   const { discordId: viewDiscordIdParam } = useParams()
   const viewDiscordId = viewDiscordIdParam?.trim() || null
   const season = parseInt(searchParams.get('season') || PREDICTION_MAX_SEASON, 10)
-  const SeasonComponent = SEASON_COMPONENTS[season] ?? MrmPredictionS11
+  const activeSeason = SEASONS.includes(season) ? season : PREDICTION_MAX_SEASON
+  const isReady = loadedSeasons.size === SEASONS.length
+
+  const markSeasonLoaded = useCallback((loadedSeason) => {
+    setLoadedSeasons((previous) => {
+      if (previous.has(loadedSeason)) return previous
+      return new Set([...previous, loadedSeason])
+    })
+  }, [])
 
   const goToSeason = (nextSeason) => {
     navigate(predictionPagePath(nextSeason, viewDiscordId))
@@ -42,7 +49,13 @@ function MrmPrediction() {
         </h1>
       </div>
 
-      <SeasonComponent season={season} />
+      {!isReady && <p role="status">Chargement des saisons...</p>}
+      <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 10 ? 'contents' : 'none' }}>
+        <MrmPredictionS10 season={10} active={isReady && activeSeason === 10} onReady={markSeasonLoaded} />
+      </div>
+      <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 11 ? 'contents' : 'none' }}>
+        <MrmPredictionS11 season={season} active={isReady && activeSeason === 11} onReady={markSeasonLoaded} />
+      </div>
     </div>
   )
 }

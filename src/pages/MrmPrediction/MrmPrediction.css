@@ -11,6 +11,7 @@
 }
 
 .mrm-container.mrm-prediction > .mrm-s11,
+.mrm-container.mrm-prediction > .mrm-season-panel > .mrm-s11,
 .mrm-prediction-season,
 .mrm-container.mrm-prediction .mrm-prediction-content-wrap,
 .mrm-container.mrm-prediction .mrm-groups {
@@ -22,6 +23,10 @@
 
 .mrm-container.mrm-prediction .container {
     gap: 2.75rem;
+}
+
+.mrm-container.mrm-prediction .mrm-s10-prediction > .container {
+    gap: 0;
 }
 
 .mrm-container.mrm-prediction .container-second {
@@ -1162,5 +1167,160 @@
         width: max-content;
         min-width: 100%;
         table-layout: auto;
+    }
+}
+
+.mrm-container.mrm-prediction .mrm-s11 > .mrm-prediction-content-wrap {
+    width: min(100%, 1280px);
+    margin-inline: auto;
+}
+
+.mrm-container.mrm-prediction .mrm-s10-prediction .container-first,
+.mrm-container.mrm-prediction .mrm-s11 .container-first {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.mrm-container.mrm-prediction .mrm-s10-prediction .container-first > .mrm-podium,
+.mrm-container.mrm-prediction .mrm-s11 .container-first > .mrm-podium {
+    display: flex;
+    width: 100%;
+    margin: 2rem 0 0;
+    transform: scale(0.85);
+    transform-origin: top center;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .container-first > .mrm-podium .podium-wrapper {
+    margin-left: 0;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered > .bracket-round-final > .mrm-podium {
+    display: none;
+}
+
+.mrm-container.mrm-prediction .mrm-s10-prediction .mrm-playoffs,
+.mrm-container.mrm-prediction .mrm-s11 .mrm-playoffs {
+    width: 100%;
+    flex: none;
+    align-items: flex-start;
+    margin-top: 2.75rem;
+    padding: 0;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .main-bracket {
+    margin-inline: auto;
+}
+
+.mrm-container.mrm-prediction .mrm-s10-prediction .bracket {
+    box-sizing: border-box;
+    height: 430px;
+    padding-top: 173px;
+}
+
+@media (min-width: 701px) {
+    .mrm-container.mrm-prediction .mrm-s11 .container-first > .mrm-podium {
+        display: none;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered > .bracket-round-final > .mrm-podium {
+        display: flex;
+        top: -6px;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1599px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .mrm-playoffs,
+    .mrm-container.mrm-prediction .mrm-s11 .mrm-playoffs {
+        margin-top: calc(2.75rem - 6px - 1.15rem);
+        padding-top: calc(6px + 1.15rem);
+    }
+}
+
+@media (min-width: 1600px) {
+    .mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered > .bracket-half,
+    .mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered > .bracket-round-final > .bracket-round-body {
+        transform: translateY(-15.58px);
+    }
+
+    .mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered > .bracket-round-final > .mrm-podium {
+        top: calc(-1rem - 6px);
+    }
+
+    .mrm-container.mrm-prediction .mrm-s11 .main-bracket--centered .bracket-third-place {
+        transform: translate(-50%, -15.58px);
+    }
+}
+
+@media (min-width: 701px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .container-first > .mrm-podium {
+        display: none;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket {
+        position: relative;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket > .mrm-podium {
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        z-index: 2;
+        display: flex;
+        width: max-content;
+        margin: 0;
+        padding: 0;
+        transform: translateX(-50%) scale(0.85);
+        transform-origin: top center;
+    }
+}
+
+@media (max-width: 700px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket > .mrm-podium {
+        display: none;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1220px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket {
+        width: 436px;
+        min-width: 436px;
+        margin-inline: auto;
+        transform: none;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket-matches {
+        width: 436px;
+        min-width: 436px;
+        padding: 0;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .third-place-wrapper {
+        width: 436px;
+        overflow-x: clip;
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .third-place-connectors {
+        left: -326px;
+    }
+
+}
+
+@media (min-width: 1221px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket {
+        margin-inline: auto;
+        transform: none;
+    }
+
+}
+
+@media (min-width: 1600px) {
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket > .mrm-podium {
+        top: calc(-1rem - 6px);
+    }
+
+    .mrm-container.mrm-prediction .mrm-s10-prediction .bracket-matches,
+    .mrm-container.mrm-prediction .mrm-s10-prediction .third-place-wrapper {
+        transform: translateY(-15.58px);
     }
 }

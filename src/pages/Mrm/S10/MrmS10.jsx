@@ -106,7 +106,7 @@ function GroupTable({ players, loading }) {
   )
 }
 
-function MrmS10() {
+function MrmS10({ active = true, onReady }) {
   const [mrmData, setMrmData] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -115,12 +115,15 @@ function MrmS10() {
       .then((res) => res.json())
       .then((data) => setMrmData(data))
       .catch((err) => console.error('Erreur chargement données MRM', err))
-      .finally(() => setLoading(false))
-  }, [])
+      .finally(() => {
+        setLoading(false)
+        onReady?.(10)
+      })
+  }, [onReady])
 
   usePersistentWebSocket(TOURNAMENT_WS_URL, (data) => {
     if (!data?.bracket?.round16) setMrmData(data)
-  })
+  }, active)
 
   const group1 = [...(mrmData?.group1 ?? [])].sort((a, b) => Number(b.total) - Number(a.total))
   const group2 = [...(mrmData?.group2 ?? [])].sort((a, b) => Number(b.total) - Number(a.total))

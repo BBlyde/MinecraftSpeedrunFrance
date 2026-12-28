@@ -10,7 +10,7 @@ const RETRY_MAX_MS = 30_000
  * Keeps a WebSocket open: reconnects on drop, on tab focus, and on browser online;
  * sends a lightweight ping so proxies do not idle-close the socket.
  */
-export function usePersistentWebSocket(url, onMessage) {
+export function usePersistentWebSocket(url, onMessage, enabled = true) {
   const onMessageRef = useRef(onMessage)
 
   useEffect(() => {
@@ -18,6 +18,8 @@ export function usePersistentWebSocket(url, onMessage) {
   }, [onMessage])
 
   useEffect(() => {
+    if (!enabled) return undefined
+
     let disposed = false
     let socket = null
     let pingId = null
@@ -113,5 +115,5 @@ export function usePersistentWebSocket(url, onMessage) {
       clearTimers()
       stopSocket()
     }
-  }, [url])
+  }, [url, enabled])
 }

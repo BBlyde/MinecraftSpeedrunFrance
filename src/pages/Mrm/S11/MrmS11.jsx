@@ -124,7 +124,7 @@ function matchLoser(match, winsNeeded) {
   return left === winner ? right : left
 }
 
-function MrmS11() {
+function MrmS11({ active = true, onReady }) {
   const [mrmData, setMrmData] = useState(null)
   const [lcqPlayers, setLcqPlayers] = useState([])
 
@@ -137,7 +137,8 @@ function MrmS11() {
         applyLcqFromTournament(data, setLcqPlayers)
       })
       .catch((err) => console.error('Erreur chargement données MRM S11', err))
-  }, [])
+      .finally(() => onReady?.(11))
+  }, [onReady])
 
   usePersistentWebSocket(TOURNAMENT_WS_URL, (data) => {
     const hasLcq = Array.isArray(data?.lcq)
@@ -150,7 +151,7 @@ function MrmS11() {
       bracket: data.bracket ?? prev?.bracket,
     }))
     if (hasLcq) applyLcqFromTournament(data, setLcqPlayers)
-  })
+  }, active)
 
   const bracket = mrmData?.bracket
   const round16 = Array.from({ length: 8 }, (_, i) => matchAt(bracket?.round16, i))
@@ -283,8 +284,8 @@ function MrmS11() {
                 </div>
                 <div className="bracket-third-place">
                   <svg className="third-place-connector" width="308" height="72" viewBox="0 0 308 72" aria-hidden="true">
-                    <path d="M 0 7.5 L 0 71.6 L 90 71.6" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
-                    <path d="M 308 7.5 L 308 71.6 L 218 71.6" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+                    <path d="M 0 7 L 0 71 L 90 71" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+                    <path d="M 308 7 L 308 71 L 218 71" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
                   </svg>
                   <div className="match match-third-place">
                     <BracketSlot player={lowerMatch[0]} winner={isMatchWinner(lowerMatch, 0)} loser={isMatchLoser(lowerMatch, 0)} />

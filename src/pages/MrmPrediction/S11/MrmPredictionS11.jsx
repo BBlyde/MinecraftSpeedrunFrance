@@ -298,7 +298,7 @@ function updatePairAt(list, index, nextPair) {
   return list.map((pair, i) => (i === index ? nextPair : pair))
 }
 
-function MrmPredictionS11({ season = 11 }) {
+function MrmPredictionS11({ season = 11, active = true, onReady }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { discordId: viewDiscordIdParam } = useParams()
@@ -328,6 +328,7 @@ function MrmPredictionS11({ season = 11 }) {
   const [officialInfo, setOfficialInfo] = useState(null)
   const [lcqCommunityStats, setLcqCommunityStats] = useState(null)
   const [communityPredictions, setCommunityPredictions] = useState([])
+  const [communityLoaded, setCommunityLoaded] = useState(false)
   const [hasSavedPrediction, setHasSavedPrediction] = useState(false)
   const [hasSavedLcqOrder, setHasSavedLcqOrder] = useState(false)
   const [leikyNoticeOpen, setLeikyNoticeOpen] = useState(false)
@@ -587,10 +588,15 @@ function MrmPredictionS11({ season = 11 }) {
 
   useEffect(() => {
     if (!readOnly || !authChecked || !discordUser?.id || !viewDiscordId) return
+    if (!active) return
     if (discordUser.id === viewDiscordId) {
       navigate(homePath(season), { replace: true })
     }
-  }, [readOnly, authChecked, discordUser, viewDiscordId, navigate, season])
+  }, [readOnly, authChecked, discordUser, viewDiscordId, navigate, season, active])
+
+  useEffect(() => {
+    if (hydrated && communityLoaded) onReady?.(season)
+  }, [hydrated, communityLoaded, onReady, season])
 
   useEffect(() => {
     if (!groupsLoaded) return
@@ -725,6 +731,8 @@ function MrmPredictionS11({ season = 11 }) {
           setCommunityPredictions([])
           setLcqCommunityStats({ total: 0, counts: [] })
         }
+      } finally {
+        if (!cancelled) setCommunityLoaded(true)
       }
     })()
     return () => {
@@ -733,13 +741,13 @@ function MrmPredictionS11({ season = 11 }) {
   }, [groupsLoaded, eventId, lcq])
 
   useEffect(() => {
-    if (readOnly || !hydrated || !hasSavedPrediction || !discordUser?.id) return
+    if (!active || readOnly || !hydrated || !hasSavedPrediction || !discordUser?.id) return
     const id = String(discordUser.id)
     if (leikyNoticeDismissedIds.has(id)) return
     if (hasSeenLeikyLcqNotice(id) && !leikyNoticeShownIds.has(id)) return
     leikyNoticeShownIds.add(id)
     setLeikyNoticeOpen(true)
-  }, [readOnly, hydrated, hasSavedPrediction, discordUser])
+  }, [active, readOnly, hydrated, hasSavedPrediction, discordUser])
 
   const leikyNoticeButtonRef = useRef(null)
 
