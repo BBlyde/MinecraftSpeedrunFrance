@@ -1146,6 +1146,26 @@
     background: #292929;
 }
 
+.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.mrm-group-row-result-correct td {
+    background: #27402d;
+    background-image: none;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.mrm-group-row-result-off-one td {
+    background: #524a21;
+    background-image: none;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.mrm-group-row-result-off-two td {
+    background: #523620;
+    background-image: none;
+}
+
+.mrm-container.mrm-prediction .mrm-s11 .group-table-lcq tbody tr.mrm-group-row-result-wrong td {
+    background: #402328;
+    background-image: none;
+}
+
 @media (max-width: 760px) {
     .mrm-container.mrm-prediction .mrm-s10-prediction .groups-wrapper {
         flex-direction: column;

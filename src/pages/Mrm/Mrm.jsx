@@ -4,11 +4,12 @@ import PeriodStepper from '../../components/PeriodStepper/PeriodStepper'
 import './Mrm.css'
 import MrmS10 from './S10/MrmS10'
 import MrmS11 from './S11/MrmS11'
+import MrmS12 from './S12/MrmS12'
 
 const MIN_SEASON = 10
-const MAX_SEASON = 11
+const MAX_SEASON = 12
 
-const SEASONS = [10, 11]
+const SEASONS = [10, 11, 12]
 
 function Mrm() {
   const [searchParams] = useSearchParams()
@@ -45,6 +46,9 @@ function Mrm() {
       </div>
       <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 11 ? 'contents' : 'none' }}>
         <MrmS11 active={isReady && activeSeason === 11} onReady={markSeasonLoaded} />
+      </div>
+      <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 12 ? 'contents' : 'none' }}>
+        <MrmS12 active={isReady && activeSeason === 12} onReady={markSeasonLoaded} />
       </div>
     </div>
   )

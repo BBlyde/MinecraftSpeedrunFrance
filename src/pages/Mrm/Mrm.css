@@ -40,7 +40,7 @@
     margin-bottom: 2rem;
 }
 
-.mrm-container .mrm-s11 .container-second {
+.mrm-container :is(.mrm-s11, .mrm-s12) .container-second {
     margin: 0;
 }
 
@@ -97,9 +97,9 @@
     outline-color: #91a8ff;
 }
 
-.mrm-container .mrm-s11 .bracket-round:not(.bracket-round-final) .bracket-slot::after,
-.mrm-container .mrm-s11 .bracket-round:not(.bracket-round-16) .bracket-slot::before,
-.mrm-container .mrm-s11 .bracket-connector-line,
+.mrm-container :is(.mrm-s11, .mrm-s12) .bracket-round:not(.bracket-round-final) .bracket-slot::after,
+.mrm-container :is(.mrm-s11, .mrm-s12) .bracket-round:not(.bracket-round-16) .bracket-slot::before,
+.mrm-container :is(.mrm-s11, .mrm-s12) .bracket-connector-line,
 .mrm-container .mrm-prediction-content-wrap .connector::after {
     background-color: rgba(75, 105, 202, 0.6);
 }
@@ -120,11 +120,11 @@
     --qualified-row-background: rgba(46, 83, 225, 0.2);
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .rules-panel {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .rules-panel {
     background: #101a36;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .rules-panel-header {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .rules-panel-header {
     background: rgba(49, 89, 232, 0.14);
 }
 
@@ -160,17 +160,17 @@
     box-shadow: inset 3px 0 #2e53e1;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq {
     --qualified-row-background: #192548;
     border-color: #26365e;
     background: #141d3a;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .group-table-scroll {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .group-table-scroll {
     overflow-x: auto;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table {
     width: 100%;
     min-width: 0;
     border-collapse: collapse;
@@ -178,14 +178,14 @@
     background: #141d3a;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table thead tr,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table thead th,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table thead th.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table thead th.col-player {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table thead tr,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table thead th,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table thead th.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table thead th.col-player {
     background: #141d3a;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table thead th {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table thead th {
     padding: 0.85rem 1rem;
     border-bottom: 1px solid #fff;
     color: #929bb5;
@@ -197,40 +197,40 @@
     text-transform: uppercase;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr {
     border-bottom: 1px solid #26365e;
     background: #101a36;
     transition: background-color 0.2s ease;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody td.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody td.col-player {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody td.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody td.col-player {
     background: #101a36;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-player {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-player {
     background: var(--qualified-row-background);
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr:hover {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr:hover {
     background: transparent;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr:hover td {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr:hover td {
     background: #26365e;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify:hover {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify:hover {
     background: transparent;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify:hover td {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify:hover td {
     background: #26365e;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody td {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody td {
     padding: 0.5rem 0.75rem;
     color: #ccc;
     font-family: 'Poppins', sans-serif;
@@ -248,75 +248,75 @@
     margin-right: 0.5rem;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table th.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-rank {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table th.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-rank {
     left: 0;
     width: 28px;
     min-width: 28px;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-rank {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-rank {
     font-size: 0.75rem;
     font-weight: 700;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table th.col-player,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-player {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table th.col-player,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-player {
     left: 28px;
     width: 1%;
     min-width: 0;
     text-align: left;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-player {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-player {
     color: #fff;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td {
     color: #fff;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-pts {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-pts {
     color: #8ba4ff;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-pts {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-pts {
     color: #8ba4ff;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.col-rank {
     box-shadow: none;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.col-pts {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.col-pts {
     color: #8ba4ff;
     font-weight: 700;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.lcq-place-1,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-1 {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.lcq-place-1,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-1 {
     color: #ffd700;
     font-weight: 700;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.lcq-place-2,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-2 {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.lcq-place-2,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-2 {
     color: #dcebfa;
     font-weight: 700;
 }
 
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table td.lcq-place-3,
-.mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-3 {
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table td.lcq-place-3,
+.mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr.row-qualify td.lcq-place-3 {
     color: #cd7f32;
     font-weight: 700;
 }
 
 @media (max-width: 760px) {
-    .mrm-container:not(.mrm-prediction) :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table {
+    .mrm-container:not(.mrm-prediction) :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table {
         width: max-content;
         min-width: 100%;
     }
@@ -413,7 +413,7 @@
 }
 
 @media (min-width: 761px) {
-    .mrm-container :is(.mrm-s10, .mrm-s11) .group-table-lcq .lcq-table tbody tr {
+    .mrm-container :is(.mrm-s10, .mrm-s11, .mrm-s12) .group-table-lcq .lcq-table tbody tr {
         border-bottom: none;
     }
 }
@@ -492,25 +492,25 @@
 }
 
 @media (min-width: 1600px) {
-    .mrm-page .mrm-s11 .main-bracket--centered > .bracket-half {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .main-bracket--centered > .bracket-half {
         transform: translateY(-15.58px);
     }
 
-    .mrm-page .mrm-s11 .main-bracket--centered > .bracket-round-final > .mrm-podium {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .main-bracket--centered > .bracket-round-final > .mrm-podium {
         top: -1rem;
     }
 
-    .mrm-page .mrm-s11 .bracket-round-final .bracket-round-body {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .bracket-round-final .bracket-round-body {
         transform: translateY(-15.58px);
     }
 
-    .mrm-page .mrm-s11 .main-bracket--centered .bracket-third-place {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .main-bracket--centered .bracket-third-place {
         transform: translate(-50%, -15.58px);
     }
 }
 
 @media (min-width: 1280px) and (max-width: 1599px) {
-    .mrm-page .mrm-s11 .main-bracket--centered {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .main-bracket--centered {
         transform: translateX(-5px);
     }
 
@@ -543,31 +543,31 @@
 }
 
 @media (max-width: 1220px) {
-    .mrm-page .mrm-s11 .mrm-playoffs {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .mrm-playoffs {
         align-items: flex-start;
     }
 }
 
 @media (max-width: 770px) {
-    .mrm-page .mrm-s11 .container-first {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .container-first {
         gap: 0;
     }
 
-    .mrm-page .mrm-s11 .container-first > .mrm-podium {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .container-first > .mrm-podium {
         display: flex;
         margin: 2rem 0 0;
     }
 
-    .mrm-page .mrm-s11 .main-bracket--centered > .bracket-round-final > .mrm-podium {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .main-bracket--centered > .bracket-round-final > .mrm-podium {
         display: none;
     }
 
-    .mrm-page .mrm-s11 .podium-wrapper {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .podium-wrapper {
         gap: 0.5rem;
         max-width: none;
     }
 
-    .mrm-page .mrm-s11 .podium-name {
+    .mrm-page :is(.mrm-s11, .mrm-s12) .podium-name {
         max-width: none;
     }
 }

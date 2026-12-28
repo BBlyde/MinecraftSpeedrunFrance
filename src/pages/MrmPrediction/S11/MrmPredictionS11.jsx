@@ -13,7 +13,6 @@ import { predictionEventForSeason, predictionPagePath } from '../predictionSeaso
 import PredictionAuthBanner from '../PredictionAuthBanner'
 import {
   DEFAULT_FINISHED_STATE,
-  DEFAULT_HEAD,
   DEFAULT_LOCK_STATE,
   ScoredMatch,
   SortableGroupTable,
@@ -24,7 +23,6 @@ import {
   formatLockDateLabel,
   hasRoundMatches,
   matchLoserId,
-  mcHeadUrl,
   normalizeGroupFromApi,
   parseSavedPairScore,
   parseSavedScorePairs,
@@ -1121,17 +1119,6 @@ function MrmPredictionS11({ season = 11, active = true, onReady }) {
     [officialInfo, finalPair, playerMap, tournamentBracket],
   )
 
-  const runnerUpId = useMemo(() => {
-    if (!finalWinner) return null
-    if (finalPair.pid0 === finalWinner) return finalPair.pid1
-    if (finalPair.pid1 === finalWinner) return finalPair.pid0
-    return null
-  }, [finalWinner, finalPair])
-
-  const firstPlayer = showTreeNames && finalWinner ? playerMap.get(finalWinner) : null
-  const secondPlayer = showTreeNames && runnerUpId ? playerMap.get(runnerUpId) : null
-  const thirdPlayer = showTreeNames && thirdPlaceWinner ? playerMap.get(thirdPlaceWinner) : null
-
   const renderSlot = ({ key, pair, locked, editable, scores, maxScore, winner, officialWinner, scored, shares, onScoresChange }) => (
     <div className="bracket-slot" key={key}>
       <ScoredMatch
@@ -1211,47 +1198,6 @@ function MrmPredictionS11({ season = 11, active = true, onReady }) {
       onScoresChange: setSemi2Score,
     },
   ]
-
-  // Rendu dans l'arbre et au-dessus : le CSS n'en affiche qu'un selon la largeur
-  const podium = (
-    <div className="mrm-podium">
-      <div className="podium-wrapper">
-        <div className="podium-player podium-second">
-          <div className="podium-head">
-            <img src={secondPlayer ? mcHeadUrl(secondPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-          </div>
-          <div className="podium-name">{secondPlayer?.name ?? 'TBD'}</div>
-          <div className="podium-block podium-block-second">
-            <span className="podium-rank">2</span>
-          </div>
-        </div>
-        <div className="podium-player podium-first">
-          <div className="podium-head podium-head-winner">
-            <svg className="podium-crown" viewBox="0 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
-              <path d="M2 15V7H5V10H8V12H11V13H14V6H17V9H20V10H22V6H23V4H25V6H26V10H28V9H31V6H34V13H37V12H40V10H43V7H46V15H43V18H5V15Z" fill="#F5B91B" />
-              <path d="M2 15H46V18H2Z" fill="#C78313" />
-              <path d="M6 15H42V16H6Z" fill="#FFE58A" />
-              <path d="M10 12H13V14H10ZM22 7H26V9H22ZM35 12H38V14H35Z" fill="#E85D5D" />
-            </svg>
-            <img src={firstPlayer ? mcHeadUrl(firstPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-          </div>
-          <div className="podium-name">{firstPlayer?.name ?? 'TBD'}</div>
-          <div className="podium-block podium-block-first">
-            <span className="podium-rank">1</span>
-          </div>
-        </div>
-        <div className="podium-player podium-third">
-          <div className="podium-head">
-            <img src={thirdPlayer ? mcHeadUrl(thirdPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-          </div>
-          <div className="podium-name">{thirdPlayer?.name ?? 'TBD'}</div>
-          <div className="podium-block podium-block-third">
-            <span className="podium-rank">3</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
 
   return (
     <div className="mrm-s11">
@@ -1342,7 +1288,6 @@ function MrmPredictionS11({ season = 11, active = true, onReady }) {
         </div>
         <div className="container">
           <div className="container-first">
-            {podium}
             <div className="mrm-playoffs">
               <div className="main-bracket main-bracket--centered">
                 <div className="bracket-half bracket-half-left">
@@ -1374,7 +1319,6 @@ function MrmPredictionS11({ season = 11, active = true, onReady }) {
                 </div>
 
                 <div className="bracket-round bracket-round-final">
-                  {podium}
                   <div className="bracket-round-body">
                     <div className="bracket-column">
                       <div className="bracket-slot">
