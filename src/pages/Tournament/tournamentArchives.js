@@ -2,6 +2,7 @@ const SPREADSHEET_ID = '1HA9tygymycRV9DxaHvctOm3LfblOGSXbvOp0z2M-qC4'
 
 // Tabs are ordered most recent first, as in the Google Sheet.
 export const tournamentArchives = [
+  { gid: '1475768304' },
   { gid: '1699022510' },
   { gid: '1594103576' },
   { gid: '1174869059' },

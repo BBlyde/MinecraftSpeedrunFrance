@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { Fragment, useState, useEffect, useCallback } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import './LeaderboardRanked.css'
+import '../LeaderboardRsg/LeaderboardRsg.css'
 import coal1Img from '../../assets/coal1.png'
 import coal2Img from '../../assets/coal2.png'
 import coal3Img from '../../assets/coal3.png'
@@ -18,11 +19,57 @@ import diamond1Img from '../../assets/diamond1.png'
 import diamond2Img from '../../assets/diamond2.png'
 import diamond3Img from '../../assets/diamond3.png'
 import netheriteImg from '../../assets/netherite.png'
+import PeriodStepper from '../../components/PeriodStepper/PeriodStepper'
+import { CURRENT_RANKED_SEASON } from '../../utils/currentPeriods'
 import { minecraftHeadUrl } from '../../utils/minecraftHead'
+import { getCachedLeaderboardData } from '../../utils/leaderboardCache'
 
-// Default season & limit for LCQ qualification check
-const CURRENT_SEASON = 12
 const TOP_LCQ_PLAYERS_COUNT = 60
+const BACKEND_API_URL = 'https://back.mcsr-game.com/leaderboard'
+
+/** La qualification LCQ ne concerne que la saison en cours et la précédente. */
+function hasLcqQualification(season) {
+  return season === CURRENT_RANKED_SEASON - 1 || season === CURRENT_RANKED_SEASON
+}
+
+function getLcqQualified(seasonPeakElo, player) {
+  return Number(seasonPeakElo ?? player.peakElo ?? 0) > 1499
+}
+
+function fetchRankedUserData(season, username) {
+  const cacheKey = `ranked:user:${season}:${encodeURIComponent(username.toLowerCase())}`
+  return getCachedLeaderboardData(cacheKey, async () => {
+    const response = await axios.get(`${BACKEND_API_URL}/users/${encodeURIComponent(username)}?season=${season}`)
+    return response.data
+  })
+}
+
+/** Classement de la saison et date de fin, avec la qualification LCQ vérifiée runner par runner. */
+async function fetchRankedSeason(season) {
+  const [response, mcsrResponse] = await Promise.all([
+    axios.get(`${BACKEND_API_URL}?season=${season}`),
+    axios.get(`${BACKEND_API_URL}/season?season=${season}`),
+  ])
+
+  const players = response.data.map((player) => ({ ...player, lcqQualified: false }))
+
+  // Every per-runner check must finish before the leaderboard is shown.
+  if (hasLcqQualification(season)) {
+    const topPlayers = players.filter((player) => Number(player.placement) <= TOP_LCQ_PLAYERS_COUNT)
+    const checks = await Promise.allSettled(
+      topPlayers.map(async (player) => {
+        const userData = await fetchRankedUserData(season, player.username)
+        return getLcqQualified(userData?.data?.seasonResult?.highest, player)
+      }),
+    )
+
+    checks.forEach((result, index) => {
+      topPlayers[index].lcqQualified = result.status === 'fulfilled' ? result.value : getLcqQualified(undefined, topPlayers[index])
+    })
+  }
+
+  return { players, seasonEndDate: mcsrResponse.data.data.season.endsAt }
+}
 
 const LeaderboardRanked = () => {
   const [players, setPlayers] = useState([])
@@ -33,60 +80,11 @@ const LeaderboardRanked = () => {
   const [timeLeft, setTimeLeft] = useState('')
   const [seasonEndDate, setSeasonEndDate] = useState(null)
   const [hoveredPlayer, setHoveredPlayer] = useState(null)
+  const [isScoreBadgeHovered, setIsScoreBadgeHovered] = useState(false)
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 })
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const season = parseInt(searchParams.get('season') || CURRENT_SEASON, 10)
-  const hasLcqQualification = season === CURRENT_SEASON - 1 || season === CURRENT_SEASON
-
-  const BACKEND_API_URL = 'https://back.mcsr-game.com/leaderboard'
-
-  /**
-   * Retrieve leaderboard data from the backend API and MCSR API, and update the state with the fetched data.
-   * 
-   * @param {number} season The season number for which to fetch the leaderboard data.
-   */
-  const fetchLeaderboard = async (season) => {
-    try {
-      setLoading(true)
-
-      // Api calls
-      const [response, mcsrResponse] = await Promise.all([
-        axios.get(`${BACKEND_API_URL}?season=${season}`),
-        axios.get(`${BACKEND_API_URL}/season?season=${season}`)
-      ])
-
-      // Map the response data to include lcqQualified property
-      const nextPlayers = response.data.map((player) => ({
-        ...player,
-        lcqQualified: false,
-      }))
-
-      // Compute LCQ qualification for the current and previous seasons, waiting
-      // for every per-runner check before the leaderboard is shown.
-      if (hasLcqQualification) {
-        const topLcqPlayers = nextPlayers.filter((player) => Number(player.placement) <= TOP_LCQ_PLAYERS_COUNT)
-        const lcqChecks = await Promise.allSettled(
-          topLcqPlayers.map(async (player) => {
-            const res = await axios.get(`${BACKEND_API_URL}/users/${encodeURIComponent(player.username)}?season=${season}`)
-            const peakElo = res.data?.data?.seasonResult?.highest
-            return getLcqQualified(peakElo, player)
-          })
-        )
-
-        lcqChecks.forEach((result, index) => {
-          topLcqPlayers[index].lcqQualified = result.status === 'fulfilled' ? result.value : getLcqQualified(undefined, topLcqPlayers[index])
-        })
-      }
-
-      setPlayers(nextPlayers)
-      setSeasonEndDate(mcsrResponse.data.data.season.endsAt)
-      setLoading(false)
-    } catch (err) {
-      setError("Erreur de récupération du classement")
-      setLoading(false)
-    }
-  }
+  const season = parseInt(searchParams.get('season') || CURRENT_RANKED_SEASON, 10)
 
   /**
    * Formatt time as "minutes:seconds" or "-" if invalid
@@ -106,17 +104,6 @@ const LeaderboardRanked = () => {
   }
 
   /**
-   * Determine if a player is qualified for LCQ (season peak elo > 1499)
-   * 
-   * @param {number} [seasonPeakElo] seasonResult.highest from the per-runner mcsrranked API call
-   * @param {object} player The leaderboard player entry (backend data), used as a fallback
-   * @returns {boolean} whether the player is LCQ qualified
-   */
-  const getLcqQualified = (seasonPeakElo, player) => {
-    return Number(seasonPeakElo ?? player.peakElo ?? 0) > 1499
-  }
-
-  /**
    * Handle mouse enter event on a leaderboard row to fetch and display player stats in a tooltip.
    * 
    * @param {object} player The player object for the hovered row.
@@ -126,8 +113,8 @@ const LeaderboardRanked = () => {
     setHoveredPlayer({ ...player, stats: null })
     setTooltipPos({ x: e.clientX, y: e.clientY })
     try {
-      const res = await axios.get(`${BACKEND_API_URL}/users/${encodeURIComponent(player.username)}?season=${season}`)
-      const stats = { ...res.data.data.statistics.season, eloRank: res.data.data.eloRank }
+      const userData = await fetchRankedUserData(season, player.username)
+      const stats = { ...userData.data.statistics.season, eloRank: userData.data.eloRank }
       setHoveredPlayer(prev =>
         prev?.uuid === player.uuid ? { ...prev, stats } : prev
       )
@@ -222,11 +209,33 @@ const LeaderboardRanked = () => {
    */
   const formatEndDate = (endTimestamp) => {
     if (!endTimestamp) return ''
-    return new Date(endTimestamp * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    const endDate = new Date(endTimestamp * 1000)
+    const date = endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    const time = endDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    return `${date} ${time}`
   }
 
   useEffect(() => {
-    fetchLeaderboard(season)
+    let active = true
+    const fetchLeaderboard = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const leaderboard = await getCachedLeaderboardData(`ranked:season:${season}`, () => fetchRankedSeason(season))
+        if (!active) return
+        setPlayers(leaderboard.players)
+        setSeasonEndDate(leaderboard.seasonEndDate)
+      } catch {
+        if (active) setError('Erreur de récupération du classement')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void fetchLeaderboard()
+    return () => {
+      active = false
+    }
   }, [season])
 
   useEffect(() => {
@@ -249,33 +258,29 @@ const LeaderboardRanked = () => {
 
   return (
     // Main container for the ranked leaderboard page
-    <div className="leaderboard-ranked">
+    <div className="leaderboard-rsg leaderboard-ranked">
       <div className="leaderboard-container">
         <div className="leaderboard-header">
-          <h1 className="ranked-title-row">
-            <button
-              className="season-arrow"
-              onClick={() => season > 1 && navigate(`/leaderboard/ranked?season=${season - 1}`)}
-              disabled={season <= 1}
-              aria-label="Saison précédente"
-            >&lt;</button>
-            <span className="ranked-title">CLASSEMENT RANKED </span><span className="ranked-season">S{season}</span>
-            <button
-              className="season-arrow"
-              onClick={() => season < CURRENT_SEASON && navigate(`/leaderboard/ranked?season=${season + 1}`)}
-              disabled={season >= CURRENT_SEASON}
-              aria-label="Saison suivante"
-            >&gt;</button>
+          <h1>
+            <img className="leaderboard-title-logo" src="/ranked.png" alt="" />
+            <span className="leaderboard-title-period">
+              <span>CLASSEMENT RANKED</span>
+              <PeriodStepper
+                label={`S${season}`}
+                value={season}
+                min={1}
+                max={CURRENT_RANKED_SEASON}
+                onChange={(next) => navigate(`/leaderboard/ranked?season=${next}`)}
+              />
+            </span>
           </h1>
-          <span className="info">
-            {season === 10 || season === 11 || season === CURRENT_SEASON
-              ? <>Détermine la qualification au <Link to={`/mrm?season=${season}`} className='info-link'>MSF Ranked Masters</Link></>
-              : <>Mode de jeu <a href="https://mcsrranked.com/stats" target="_blank" rel="noopener noreferrer" className='info-link'>MCSR Ranked</a></>
-              }
-          </span>
+          <p className="leaderboard-subtitle">
+            {season === 10 || season === 11 || season === CURRENT_RANKED_SEASON
+              ? <>Détermine la qualification au <Link to={`/mrm?season=${season}`}>MSF Ranked Masters</Link></>
+              : <>Mode de jeu <a href="https://mcsrranked.com/stats" target="_blank" rel="noopener noreferrer">MCSR Ranked</a></>
+            }
+          </p>
         </div>
-
-        <div className="section-divider" />
 
         <div className="season-nav">
           <div className="countdown">
@@ -322,28 +327,25 @@ const LeaderboardRanked = () => {
                   </thead>
                   <tbody>
                     {filteredPlayers.map((player, index) => (
-                      <>
+                      <Fragment key={`${season}-${player.id || player.username}-${searchTerm}`}>
                         <tr
-                          className={`rank-row${player.placement > 16 ? ' rank-row--unqualified-todo' : ''}`}
-                          key={`${player.id || player.username}-${searchTerm}`}
+                          className="rank-row"
                           onClick={() => window.open(`https://mcsrranked.com/stats/${player.username}?season=${season}`, '_blank')}
-                          style={{ cursor: 'pointer', animationDelay: `${index * 30}ms` }}
+                          style={{ cursor: 'pointer', animationDelay: `${Math.min(index, 10) * 30}ms` }}
                           onMouseEnter={(e) => handleRowMouseEnter(player, e)}
                           onMouseMove={handleRowMouseMove}
                           onMouseLeave={handleRowMouseLeave}
                         >
                           <td className="rank">
-                            <span className={`rank-number rank-${player.placement}`}>{player.placement}</span>
+                            <span className="rank-number">{player.placement}</span>
                           </td>
                           <td className="player-name">
                             <span className="player-name-inner">
-                              {player.country && (
-                                <img
-                                  src={countryToFlag(player.country)}
-                                  alt={player.country}
-                                  style={{ width: '20px', height: '15px' }}
-                                />
-                              )}
+                              <img
+                                src={minecraftHeadUrl(player.username, 24)}
+                                alt=""
+                                className="player-head"
+                              />
                               <span className="player-username">{player.username}</span>
                             </span>
                           </td>
@@ -351,16 +353,25 @@ const LeaderboardRanked = () => {
                             <div className="score-inner">
                               <span className="score-badges">
                                 {player.lcqQualified && (
-                                  <span className="lcq-qualified-badge" aria-label="qualifié pour le lcq">
+                                  <span
+                                    className="lcq-qualified-badge"
+                                    aria-label="qualifié pour le lcq"
+                                    onMouseEnter={() => setIsScoreBadgeHovered(true)}
+                                    onMouseLeave={() => setIsScoreBadgeHovered(false)}
+                                  >
                                     <span className="lcq-qualified-icon" aria-hidden="true">
                                       <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                        <path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A6.51 6.51 0 0 0 8 1.5Zm-1.2 9.7L4 8.4l1.1-1.1 1.7 1.7 4.1-4.1 1.1 1.1Z" />
+                                        <path d="m3.5 8.4 3.1 3.1 6-6.8" />
                                       </svg>
                                     </span>
                                     <span className="lcq-qualified-tooltip">Qualifié LCQ</span>
                                   </span>
                                 )}
-                                <span className="rank-badge-tooltip">
+                                <span
+                                  className="rank-badge-tooltip"
+                                  onMouseEnter={() => setIsScoreBadgeHovered(true)}
+                                  onMouseLeave={() => setIsScoreBadgeHovered(false)}
+                                >
                                   <span className="elo-value">{player.elo}</span>
                                   <img src={getRankImg(player.elo).src} alt={getRankImg(player.elo).label} className="rank-badge-img" />
                                   <span className="rank-tooltip-text">{getRankImg(player.elo).label}</span>
@@ -369,16 +380,16 @@ const LeaderboardRanked = () => {
                             </div>
                           </td>
                         </tr>
-                        {hasLcqQualification && player.placement === 12 && (
+                        {hasLcqQualification(season) && player.placement === 12 && (
                           <tr className="qualification-threshold">
                             <td colSpan="3">
                               <div className="threshold-line">
-                                <span className="threshold-text">Seuil de qualification</span>
+                                <span className="threshold-text">AUTO-QUALIFICATION MRM</span>
                               </div>
                             </td>
                           </tr>
                         )}
-                      </>
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -388,8 +399,7 @@ const LeaderboardRanked = () => {
         )}
       </div>
 
-      // Tooltip for hovered player stats
-      {hoveredPlayer && (
+      {hoveredPlayer && !isScoreBadgeHovered && (
         <div
           className="row-stats-tooltip rst-ranked"
           style={{ left: tooltipPos.x + 18, top: tooltipPos.y + 18 }}
@@ -399,11 +409,13 @@ const LeaderboardRanked = () => {
               <span className="rst-rank">#{hoveredPlayer.stats?.eloRank ?? hoveredPlayer.placement}</span>
               {hoveredPlayer.username}
             </div>
-            <img
-              src={minecraftHeadUrl(hoveredPlayer.username, 64)}
-              alt={hoveredPlayer.username}
-              className="rst-head"
-            />
+            {hoveredPlayer.country && (
+              <img
+                src={countryToFlag(hoveredPlayer.country)}
+                alt={hoveredPlayer.country}
+                className="rst-flag"
+              />
+            )}
           </div>
           {!hoveredPlayer.stats ? (
             <div className="rst-loading">Chargement...</div>

@@ -5,6 +5,7 @@ import '../MrmPrediction.css'
 import '../../Mrm/S11/MrmS11.css'
 import { reconcileLcqOrder } from '../../Mrm/mrmPredictionStorage'
 import MrmPronosLeaderboard from '../../Mrm/MrmPronosLeaderboard'
+import MrmPredictionScoring from '../MrmPredictionScoring'
 import { discordAvatarUrl, discordDisplayName } from '../../../utils/discordUser'
 import { predictionApiUrl } from '../../../utils/predictionApi'
 import { communityShareForRank, fetchCommunityPredictions, lcqRankCountsFromPredictions, localDemoCommunityStats } from '../../../utils/lcqCommunityStats'
@@ -12,7 +13,6 @@ import { predictionEventForSeason, predictionPagePath } from '../predictionSeaso
 import PredictionAuthBanner from '../PredictionAuthBanner'
 import {
   DEFAULT_FINISHED_STATE,
-  DEFAULT_HEAD,
   DEFAULT_LOCK_STATE,
   ScoredMatch,
   SortableGroupTable,
@@ -23,7 +23,6 @@ import {
   formatLockDateLabel,
   hasRoundMatches,
   matchLoserId,
-  mcHeadUrl,
   normalizeGroupFromApi,
   parseSavedPairScore,
   parseSavedScorePairs,
@@ -39,6 +38,22 @@ import {
 
 const LCQ_SIZE = 16
 const LCQ_SEED_COUNT = 8
+const SCORING_SECTIONS = [
+  {
+    title: 'Last Chance Qualifier',
+    items: ['Position exacte: +4', "Écart d'une place: +2", 'Écart de deux places: +1'],
+  },
+  {
+    title: 'Arbre principal',
+    items: [
+      'Huitièmes: +2 (Bonus score +3)',
+      'Quarts: +3 (Bonus score +4)',
+      'Demi-finale: +4 (Bonus score +6)',
+      'Petite finale: +6 (Bonus score +8)',
+      'Finale: +8 (Bonus score +10)',
+    ],
+  },
+]
 
 function countedMatchWinner(pred, scoresKey, winnerKey, index, max) {
   if (!pred || typeof pred !== 'object') return null
@@ -281,7 +296,7 @@ function updatePairAt(list, index, nextPair) {
   return list.map((pair, i) => (i === index ? nextPair : pair))
 }
 
-function MrmPredictionS11({ season = 11 }) {
+function MrmPredictionS11({ season = 11, active = true, onReady }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { discordId: viewDiscordIdParam } = useParams()
@@ -306,13 +321,12 @@ function MrmPredictionS11({ season = 11 }) {
   const [finalScore, setFinalScore] = useState(() => [0, 0])
   const [tournamentBracket, setTournamentBracket] = useState(null)
   const [hydrated, setHydrated] = useState(false)
-  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false)
-  const [isScoringOpen, setIsScoringOpen] = useState(false)
   const [lockInfo, setLockInfo] = useState(DEFAULT_LOCK_STATE)
   const [finishedInfo, setFinishedInfo] = useState(DEFAULT_FINISHED_STATE)
   const [officialInfo, setOfficialInfo] = useState(null)
   const [lcqCommunityStats, setLcqCommunityStats] = useState(null)
   const [communityPredictions, setCommunityPredictions] = useState([])
+  const [communityLoaded, setCommunityLoaded] = useState(false)
   const [hasSavedPrediction, setHasSavedPrediction] = useState(false)
   const [hasSavedLcqOrder, setHasSavedLcqOrder] = useState(false)
   const [leikyNoticeOpen, setLeikyNoticeOpen] = useState(false)
@@ -338,12 +352,6 @@ function MrmPredictionS11({ season = 11 }) {
   const isSemi2Locked = isLegacyPlayoffsLocked || lockInfo.semi2.locked === true || finishedInfo.semi2
   const isThirdPlaceLocked = isLegacyPlayoffsLocked || lockInfo.thirdPlace.locked === true || finishedInfo.thirdPlace
   const isFinalLocked = isLegacyPlayoffsLocked || lockInfo.final.locked === true || finishedInfo.final
-
-  const lcqStatusText = readOnly
-    ? 'Classement en lecture seule'
-    : isLcqLocked
-      ? 'Le LCQ est verrouillé : le classement n’est plus modifiable.'
-      : 'Fais glisser les lignes pour définir ton classement LCQ'
 
   const globalLockAtLabel = useMemo(() => formatLockDateLabel(lockInfo.global.lockAt), [lockInfo.global.lockAt])
   const viewProfileLabel = useMemo(() => {
@@ -578,10 +586,15 @@ function MrmPredictionS11({ season = 11 }) {
 
   useEffect(() => {
     if (!readOnly || !authChecked || !discordUser?.id || !viewDiscordId) return
+    if (!active) return
     if (discordUser.id === viewDiscordId) {
       navigate(homePath(season), { replace: true })
     }
-  }, [readOnly, authChecked, discordUser, viewDiscordId, navigate, season])
+  }, [readOnly, authChecked, discordUser, viewDiscordId, navigate, season, active])
+
+  useEffect(() => {
+    if (hydrated && communityLoaded) onReady?.(season)
+  }, [hydrated, communityLoaded, onReady, season])
 
   useEffect(() => {
     if (!groupsLoaded) return
@@ -716,6 +729,8 @@ function MrmPredictionS11({ season = 11 }) {
           setCommunityPredictions([])
           setLcqCommunityStats({ total: 0, counts: [] })
         }
+      } finally {
+        if (!cancelled) setCommunityLoaded(true)
       }
     })()
     return () => {
@@ -724,13 +739,13 @@ function MrmPredictionS11({ season = 11 }) {
   }, [groupsLoaded, eventId, lcq])
 
   useEffect(() => {
-    if (readOnly || !hydrated || !hasSavedPrediction || !discordUser?.id) return
+    if (!active || readOnly || !hydrated || !hasSavedPrediction || !discordUser?.id) return
     const id = String(discordUser.id)
     if (leikyNoticeDismissedIds.has(id)) return
     if (hasSeenLeikyLcqNotice(id) && !leikyNoticeShownIds.has(id)) return
     leikyNoticeShownIds.add(id)
     setLeikyNoticeOpen(true)
-  }, [readOnly, hydrated, hasSavedPrediction, discordUser])
+  }, [active, readOnly, hydrated, hasSavedPrediction, discordUser])
 
   const leikyNoticeButtonRef = useRef(null)
 
@@ -1104,16 +1119,85 @@ function MrmPredictionS11({ season = 11 }) {
     [officialInfo, finalPair, playerMap, tournamentBracket],
   )
 
-  const runnerUpId = useMemo(() => {
-    if (!finalWinner) return null
-    if (finalPair.pid0 === finalWinner) return finalPair.pid1
-    if (finalPair.pid1 === finalWinner) return finalPair.pid0
-    return null
-  }, [finalWinner, finalPair])
+  const renderSlot = ({ key, pair, locked, editable, scores, maxScore, winner, officialWinner, scored, shares, onScoresChange }) => (
+    <div className="bracket-slot" key={key}>
+      <ScoredMatch
+        className={`match ${locked ? 'match--locked' : ''}`}
+        locked={locked}
+        pid0={displayPid(pair.pid0)}
+        pid1={displayPid(pair.pid1)}
+        player0={displayPlayer(pair.pid0, pair.player0)}
+        player1={displayPlayer(pair.pid1, pair.player1)}
+        scores={scores}
+        maxScore={maxScore}
+        winnerPid={winner}
+        pickable={editable && showTreeNames}
+        onScoresChange={onScoresChange}
+        comparisonClass0={bracketResultClass(pair.pid0, winner, officialWinner, scored)}
+        comparisonClass1={bracketResultClass(pair.pid1, winner, officialWinner, scored)}
+        resultsRevealed={scored}
+        communityShare0={shares?.[0] ?? null}
+        communityShare1={shares?.[1] ?? null}
+      />
+    </div>
+  )
 
-  const firstPlayer = showTreeNames && finalWinner ? playerMap.get(finalWinner) : null
-  const secondPlayer = showTreeNames && runnerUpId ? playerMap.get(runnerUpId) : null
-  const thirdPlayer = showTreeNames && thirdPlaceWinner ? playerMap.get(thirdPlaceWinner) : null
+  const renderRound16Match = (index) => renderSlot({
+    key: `r16-${index}`,
+    pair: r16Pairs[index],
+    locked: isRound16Locked,
+    editable: canEditRound16,
+    scores: round16Scores[index] ?? [0, 0],
+    maxScore: BO3,
+    winner: r16Winners[index],
+    officialWinner: officialR16Winners[index],
+    scored: r16Scored,
+    shares: r16PickShares[index],
+    onScoresChange: (next) => setRound16Scores((scores) => updatePairAt(scores, index, next)),
+  })
+
+  const renderQuarterMatch = (index) => renderSlot({
+    key: `qf-${index}`,
+    pair: qfPairs[index],
+    locked: isQuarterLocked,
+    editable: canEditQuarter,
+    scores: quarterScores[index] ?? [0, 0],
+    maxScore: BO3,
+    winner: qfWinners[index],
+    officialWinner: officialQfWinners[index],
+    scored: qfScored,
+    shares: qfPickShares[index],
+    onScoresChange: (next) => setQuarterScores((scores) => updatePairAt(scores, index, next)),
+  })
+
+  const semiMatches = [
+    {
+      key: 'sf-0',
+      pair: semi1Pair,
+      locked: isSemi1Locked,
+      editable: canEditSemi1,
+      scores: semi1Score,
+      maxScore: BO5,
+      winner: semi1Winner,
+      officialWinner: officialSemi1WinnerPid,
+      scored: playoffsSemi1Scored,
+      shares: semi1PickShares[0],
+      onScoresChange: setSemi1Score,
+    },
+    {
+      key: 'sf-1',
+      pair: semi2Pair,
+      locked: isSemi2Locked,
+      editable: canEditSemi2,
+      scores: semi2Score,
+      maxScore: BO5,
+      winner: semi2Winner,
+      officialWinner: officialSemi2WinnerPid,
+      scored: playoffsSemi2Scored,
+      shares: semi2PickShares[0],
+      onScoresChange: setSemi2Score,
+    },
+  ]
 
   return (
     <div className="mrm-s11">
@@ -1161,28 +1245,28 @@ function MrmPredictionS11({ season = 11 }) {
       <PredictionAuthBanner visible={authChecked && !discordUser && !readOnly} />
       {leikyNoticeOpen
         ? createPortal(
-            <div className="mrm-prediction-info-modal">
-              <div
-                className="mrm-prediction-info-modal-card"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="leiky-lcq-notice-title"
-              >
-                <p id="leiky-lcq-notice-title">
+          <div className="mrm-prediction-info-modal">
+            <div
+              className="mrm-prediction-info-modal-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="leiky-lcq-notice-title"
+            >
+              <p id="leiky-lcq-notice-title">
                   ⚠️ Leiky ne participe plus au LCQ. Tes choix ont été modifiés donc pense bien à vérifier tes pronostiques.
-                </p>
-                <button
-                  ref={leikyNoticeButtonRef}
-                  type="button"
-                  className="mrm-prediction-info-modal-close"
-                  onClick={dismissLeikyNotice}
-                >
+              </p>
+              <button
+                ref={leikyNoticeButtonRef}
+                type="button"
+                className="mrm-prediction-info-modal-close"
+                onClick={dismissLeikyNotice}
+              >
                   Compris
-                </button>
-              </div>
-            </div>,
-            document.body,
-          )
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
         : null}
       {isGlobalLocked ? (
         <div className="mrm-prediction-auth-banner mrm-prediction-auth-banner--locks" role="status">
@@ -1194,206 +1278,47 @@ function MrmPredictionS11({ season = 11 }) {
       ) : null}
 
       <div className="mrm-prediction-content-wrap">
-        <aside className="mrm-prediction-scoring-shell" aria-label="Barème des pronostiques">
-          <button
-            type="button"
-            className="mrm-prediction-scoring-toggle"
-            aria-expanded={isScoringOpen}
-            aria-controls="mrm-prediction-scoring-panel-s11"
-            aria-label={isScoringOpen ? 'Masquer le barème pronos' : 'Afficher le barème pronos'}
-            onClick={() => setIsScoringOpen((open) => !open)}
-          >
-            {isScoringOpen ? 'Masquer le barème' : 'Barème pronos'}
-          </button>
-          <div
-            id="mrm-prediction-scoring-panel-s11"
-            className={['mrm-prediction-scoring-panel', isScoringOpen ? 'mrm-prediction-scoring-panel--open' : '']
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <div className="mrm-prediction-scoring-card">
-              <div className="mrm-prediction-scoring-header">BARÈME PRONOS</div>
-              <div className="mrm-prediction-scoring-body">
-                <p className="mrm-prediction-scoring-section">Last Chance Qualifier</p>
-                <ul className="mrm-prediction-scoring-list">
-                  <li>Position exacte: +4</li>
-                  <li>Écart d&apos;une place: +2</li>
-                  <li>Écart de deux places: +1</li>
-                </ul>
-                <p className="mrm-prediction-scoring-section">Arbre principal</p>
-                <ul className="mrm-prediction-scoring-list">
-                  <li>Huitièmes: +2 (Bonus score +3)</li>
-                  <li>Quarts: +3 (Bonus score +4)</li>
-                  <li>Demi-finale: +4 (Bonus score +6)</li>
-                  <li>Petite finale: +6 (Bonus score +8)</li>
-                  <li>Finale: +8 (Bonus score +10)</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </aside>
-        <aside className="mrm-prediction-leaderboard-shell">
-          <button
-            type="button"
-            className="mrm-prediction-leaderboard-toggle"
-            aria-expanded={isLeaderboardOpen}
-            aria-controls="mrm-prediction-leaderboard-panel-s11"
-            aria-label={
-              isLeaderboardOpen
-                ? 'Masquer le classement des pronostiques'
-                : 'Afficher le classement des pronostiques'
-            }
-            onClick={() => setIsLeaderboardOpen((open) => !open)}
-          >
-            {isLeaderboardOpen ? 'Masquer le classement' : 'Classement pronos'}
-          </button>
-          <div
-            id="mrm-prediction-leaderboard-panel-s11"
-            className={[
-              'mrm-prediction-leaderboard-panel',
-              isLeaderboardOpen ? 'mrm-prediction-leaderboard-panel--open' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <MrmPronosLeaderboard
-              highlightUserId={readOnly ? viewDiscordId : (discordUser?.id ?? null)}
-              event={eventId}
-              season={season}
-            />
-          </div>
-        </aside>
-
+        <div className="mrm-prediction-playoffs-tools">
+          <MrmPredictionScoring sections={SCORING_SECTIONS} />
+          <MrmPronosLeaderboard
+            highlightUserId={readOnly ? viewDiscordId : (discordUser?.id ?? null)}
+            event={eventId}
+            season={season}
+          />
+        </div>
         <div className="container">
           <div className="container-first">
             <div className="mrm-playoffs">
-              <div className="mrm-prediction-playoffs-head">
-                <h2 className="playoffs-title">ARBRE PRINCIPAL</h2>
-              </div>
-              <div className="main-bracket">
-                <div className="bracket-round bracket-round-16">
-                  <div className="round-label">HUITIÈMES</div>
-                  <div className="bracket-round-body">
-                    <div className="bracket-column">
-                      {r16Pairs.map((pair, i) => (
-                        <div className="bracket-slot" key={`r16-${i}`}>
-                          <ScoredMatch
-                            className={`match ${isRound16Locked ? 'match--locked' : ''}`}
-                            locked={isRound16Locked}
-                            pid0={displayPid(pair.pid0)}
-                            pid1={displayPid(pair.pid1)}
-                            player0={displayPlayer(pair.pid0, pair.player0)}
-                            player1={displayPlayer(pair.pid1, pair.player1)}
-                            scores={round16Scores[i] ?? [0, 0]}
-                            maxScore={BO3}
-                            winnerPid={r16Winners[i]}
-                            pickable={canEditRound16 && showTreeNames}
-                            onScoresChange={(next) => setRound16Scores((scores) => updatePairAt(scores, i, next))}
-                            comparisonClass0={bracketResultClass(pair.pid0, r16Winners[i], officialR16Winners[i], r16Scored)}
-                            comparisonClass1={bracketResultClass(pair.pid1, r16Winners[i], officialR16Winners[i], r16Scored)}
-                            resultsRevealed={r16Scored}
-                            communityShare0={r16PickShares[i]?.[0] ?? null}
-                            communityShare1={r16PickShares[i]?.[1] ?? null}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    <div className="bracket-connectors">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <div className="bracket-connector-line" key={i} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bracket-round bracket-round-qf">
-                  <div className="round-label">QUARTS</div>
-                  <div className="bracket-round-body">
-                    <div className="bracket-column">
-                      {qfPairs.map((pair, i) => (
-                        <div className="bracket-slot" key={`qf-${i}`}>
-                          <ScoredMatch
-                            className={`match ${isQuarterLocked ? 'match--locked' : ''}`}
-                            locked={isQuarterLocked}
-                            pid0={displayPid(pair.pid0)}
-                            pid1={displayPid(pair.pid1)}
-                            player0={displayPlayer(pair.pid0, pair.player0)}
-                            player1={displayPlayer(pair.pid1, pair.player1)}
-                            scores={quarterScores[i] ?? [0, 0]}
-                            maxScore={BO3}
-                            winnerPid={qfWinners[i]}
-                            pickable={canEditQuarter && showTreeNames}
-                            onScoresChange={(next) => setQuarterScores((scores) => updatePairAt(scores, i, next))}
-                            comparisonClass0={bracketResultClass(pair.pid0, qfWinners[i], officialQfWinners[i], qfScored)}
-                            comparisonClass1={bracketResultClass(pair.pid1, qfWinners[i], officialQfWinners[i], qfScored)}
-                            resultsRevealed={qfScored}
-                            communityShare0={qfPickShares[i]?.[0] ?? null}
-                            communityShare1={qfPickShares[i]?.[1] ?? null}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    <div className="bracket-connectors">
-                      {Array.from({ length: 2 }).map((_, i) => (
-                        <div className="bracket-connector-line" key={i} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bracket-round bracket-round-sf">
-                  <div className="round-label">DEMIS</div>
-                  <div className="bracket-round-body">
-                    <div className="bracket-column">
-                      <div className="bracket-slot">
-                        <ScoredMatch
-                          className={`match ${isSemi1Locked ? 'match--locked' : ''}`}
-                          locked={isSemi1Locked}
-                          pid0={displayPid(semi1Pair.pid0)}
-                          pid1={displayPid(semi1Pair.pid1)}
-                          player0={displayPlayer(semi1Pair.pid0, semi1Pair.player0)}
-                          player1={displayPlayer(semi1Pair.pid1, semi1Pair.player1)}
-                          scores={semi1Score}
-                          maxScore={BO5}
-                          winnerPid={semi1Winner}
-                          pickable={canEditSemi1 && showTreeNames}
-                          onScoresChange={setSemi1Score}
-                          comparisonClass0={bracketResultClass(semi1Pair.pid0, semi1Winner, officialSemi1WinnerPid, playoffsSemi1Scored)}
-                          comparisonClass1={bracketResultClass(semi1Pair.pid1, semi1Winner, officialSemi1WinnerPid, playoffsSemi1Scored)}
-                          resultsRevealed={playoffsSemi1Scored}
-                          communityShare0={semi1PickShares[0]?.[0] ?? null}
-                          communityShare1={semi1PickShares[0]?.[1] ?? null}
-                        />
+              <div className="main-bracket main-bracket--centered">
+                <div className="bracket-half bracket-half-left">
+                  <div className="bracket-round bracket-round-16">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">
+                        {r16Pairs.slice(0, 4).map((_, index) => renderRound16Match(index))}
                       </div>
-                      <div className="bracket-slot">
-                        <ScoredMatch
-                          className={`match ${isSemi2Locked ? 'match--locked' : ''}`}
-                          locked={isSemi2Locked}
-                          pid0={displayPid(semi2Pair.pid0)}
-                          pid1={displayPid(semi2Pair.pid1)}
-                          player0={displayPlayer(semi2Pair.pid0, semi2Pair.player0)}
-                          player1={displayPlayer(semi2Pair.pid1, semi2Pair.player1)}
-                          scores={semi2Score}
-                          maxScore={BO5}
-                          winnerPid={semi2Winner}
-                          pickable={canEditSemi2 && showTreeNames}
-                          onScoresChange={setSemi2Score}
-                          comparisonClass0={bracketResultClass(semi2Pair.pid0, semi2Winner, officialSemi2WinnerPid, playoffsSemi2Scored)}
-                          comparisonClass1={bracketResultClass(semi2Pair.pid1, semi2Winner, officialSemi2WinnerPid, playoffsSemi2Scored)}
-                          resultsRevealed={playoffsSemi2Scored}
-                          communityShare0={semi2PickShares[0]?.[0] ?? null}
-                          communityShare1={semi2PickShares[0]?.[1] ?? null}
-                        />
+                      <div className="bracket-connectors">
+                        {Array.from({ length: 2 }, (_, index) => <div className="bracket-connector-line" key={index} />)}
                       </div>
                     </div>
-                    <div className="bracket-connectors">
-                      <div className="bracket-connector-line" />
+                  </div>
+                  <div className="bracket-round bracket-round-qf">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">
+                        {qfPairs.slice(0, 2).map((_, index) => renderQuarterMatch(index))}
+                      </div>
+                      <div className="bracket-connectors">
+                        <div className="bracket-connector-line" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bracket-round bracket-round-sf">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">{renderSlot(semiMatches[0])}</div>
                     </div>
                   </div>
                 </div>
 
                 <div className="bracket-round bracket-round-final">
-                  <div className="round-label round-label-finale round-label-highlight">FINALE</div>
                   <div className="bracket-round-body">
                     <div className="bracket-column">
                       <div className="bracket-slot">
@@ -1419,8 +1344,9 @@ function MrmPredictionS11({ season = 11 }) {
                     </div>
                   </div>
                   <div className="bracket-third-place">
-                    <svg className="third-place-connector" width="2" height="32" viewBox="0 0 2 32" aria-hidden="true">
-                      <line x1="1" y1="0" x2="1" y2="32" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" />
+                    <svg className="third-place-connector" width="308" height="78" viewBox="0 0 308 78" aria-hidden="true">
+                      <path d="M 0 7.5 L 0 77.6 L 90 77.6" pathLength="165" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+                      <path d="M 308 7.5 L 308 77.6 L 218 77.6" pathLength="165" strokeWidth="3" strokeDasharray="5 3" fill="none" />
                     </svg>
                     <ScoredMatch
                       className={`match match-third-place ${isThirdPlaceLocked ? 'match--locked' : ''}`}
@@ -1440,46 +1366,34 @@ function MrmPredictionS11({ season = 11 }) {
                       communityShare0={thirdPickShares[0]?.[0] ?? null}
                       communityShare1={thirdPickShares[0]?.[1] ?? null}
                     />
-                    <div className="round-label round-label-third">PETITE FINALE</div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="mrm-podium">
-              <h2 className="podium-title">PODIUM</h2>
-              <div className="podium-wrapper">
-                <div className="podium-player podium-second">
-                  <div className="podium-head">
-                    <img src={secondPlayer ? mcHeadUrl(secondPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
+                <div className="bracket-half bracket-half-right">
+                  <div className="bracket-round bracket-round-sf">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">{renderSlot(semiMatches[1])}</div>
+                    </div>
                   </div>
-                  <div className="podium-name">{secondPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-second">
-                    <span className="podium-rank">2</span>
+                  <div className="bracket-round bracket-round-qf">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">
+                        {qfPairs.slice(2).map((_, index) => renderQuarterMatch(index + 2))}
+                      </div>
+                      <div className="bracket-connectors">
+                        <div className="bracket-connector-line" />
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="podium-player podium-first">
-                  <div className="podium-head podium-head-winner">
-                    <svg className="podium-crown" viewBox="0 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
-                      <path d="M2 15V7H5V10H8V12H11V13H14V6H17V9H20V10H22V6H23V4H25V6H26V10H28V9H31V6H34V13H37V12H40V10H43V7H46V15H43V18H5V15Z" fill="#F5B91B" />
-                      <path d="M2 15H46V18H2Z" fill="#C78313" />
-                      <path d="M6 15H42V16H6Z" fill="#FFE58A" />
-                      <path d="M10 12H13V14H10ZM22 7H26V9H22ZM35 12H38V14H35Z" fill="#E85D5D" />
-                    </svg>
-                    <img src={firstPlayer ? mcHeadUrl(firstPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-                  </div>
-                  <div className="podium-name">{firstPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-first">
-                    <span className="podium-rank">1</span>
-                  </div>
-                </div>
-                <div className="podium-player podium-third">
-                  <div className="podium-head">
-                    <img src={thirdPlayer ? mcHeadUrl(thirdPlayer.uuid) : DEFAULT_HEAD} className="player-head" alt="" />
-                  </div>
-                  <div className="podium-name">{thirdPlayer?.name ?? 'TBD'}</div>
-                  <div className="podium-block podium-block-third">
-                    <span className="podium-rank">3</span>
+                  <div className="bracket-round bracket-round-16">
+                    <div className="bracket-round-body">
+                      <div className="bracket-column">
+                        {r16Pairs.slice(4).map((_, index) => renderRound16Match(index + 4))}
+                      </div>
+                      <div className="bracket-connectors">
+                        {Array.from({ length: 2 }, (_, index) => <div className="bracket-connector-line" key={index} />)}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1490,17 +1404,12 @@ function MrmPredictionS11({ season = 11 }) {
             <div className="mrm-groups">
               <div className="mrm-prediction-groups-head">
                 <h2 className="playoffs-title">LAST CHANCE QUALIFIER</h2>
-                <div className="mrm-prediction-hint-slot">
-                  <p className="mrm-prediction-hint">{lcqStatusText}</p>
-                </div>
               </div>
               <SortableGroupTable
                 groupNum={1}
                 baseline={lcq}
                 order={order1}
                 onOrderChange={setOrder1}
-                titleClassName=""
-                groupTitle="&nbsp;"
                 interactionsEnabled={canEditLcq}
                 isLocked={isLcqLocked}
                 seedCount={LCQ_SEED_COUNT}

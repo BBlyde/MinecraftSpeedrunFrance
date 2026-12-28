@@ -1,4 +1,6 @@
+import { useCallback, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import PeriodStepper from '../../components/PeriodStepper/PeriodStepper'
 import '../Mrm/Mrm.css'
 import './MrmPrediction.css'
 import MrmPredictionS10 from './S10/MrmPredictionS10'
@@ -9,18 +11,24 @@ import {
   predictionPagePath,
 } from './predictionSeason'
 
-const SEASON_COMPONENTS = {
-  10: MrmPredictionS10,
-  11: MrmPredictionS11,
-}
+const SEASONS = [10, 11]
 
 function MrmPrediction() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const [loadedSeasons, setLoadedSeasons] = useState(() => new Set())
   const { discordId: viewDiscordIdParam } = useParams()
   const viewDiscordId = viewDiscordIdParam?.trim() || null
   const season = parseInt(searchParams.get('season') || PREDICTION_MAX_SEASON, 10)
-  const SeasonComponent = SEASON_COMPONENTS[season] ?? MrmPredictionS11
+  const activeSeason = SEASONS.includes(season) ? season : PREDICTION_MAX_SEASON
+  const isReady = loadedSeasons.size === SEASONS.length
+
+  const markSeasonLoaded = useCallback((loadedSeason) => {
+    setLoadedSeasons((previous) => {
+      if (previous.has(loadedSeason)) return previous
+      return new Set([...previous, loadedSeason])
+    })
+  }, [])
 
   const goToSeason = (nextSeason) => {
     navigate(predictionPagePath(nextSeason, viewDiscordId))
@@ -29,32 +37,25 @@ function MrmPrediction() {
   return (
     <div className="d-flex flex-column align-items-center text-white mrm-container mrm-prediction">
       <div className="mrm-header">
-        <div className="mrm-title-row">
-          <button
-            className="mrm-season-arrow"
-            onClick={() => season > PREDICTION_MIN_SEASON && goToSeason(season - 1)}
-            disabled={season <= PREDICTION_MIN_SEASON}
-            aria-label="Saison précédente"
-          >
-            &lt;
-          </button>
-          <span className="mrm-title">PRONOSTIQUES MRM </span>
-          <span className="mrm-season">S{season}</span>
-          <button
-            className="mrm-season-arrow"
-            onClick={() => season < PREDICTION_MAX_SEASON && goToSeason(season + 1)}
-            disabled={season >= PREDICTION_MAX_SEASON}
-            aria-label="Saison suivante"
-          >
-            &gt;
-          </button>
-        </div>
-        <span className="mrm-subtitle">Prédis les résultats et gagne des points dans le classement</span>
+        <h1 className="mrm-title">
+          <span>PRONOSTIQUES MRM</span>
+          <PeriodStepper
+            label={`S${season}`}
+            value={season}
+            min={PREDICTION_MIN_SEASON}
+            max={PREDICTION_MAX_SEASON}
+            onChange={goToSeason}
+          />
+        </h1>
       </div>
 
-      <div className="section-divider" />
-
-      <SeasonComponent season={season} />
+      {!isReady && <p role="status">Chargement des saisons...</p>}
+      <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 10 ? 'contents' : 'none' }}>
+        <MrmPredictionS10 season={10} active={isReady && activeSeason === 10} onReady={markSeasonLoaded} />
+      </div>
+      <div className="mrm-season-panel" style={{ display: isReady && activeSeason === 11 ? 'contents' : 'none' }}>
+        <MrmPredictionS11 season={season} active={isReady && activeSeason === 11} onReady={markSeasonLoaded} />
+      </div>
     </div>
   )
 }

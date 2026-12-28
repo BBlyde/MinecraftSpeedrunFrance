@@ -1,7 +1,7 @@
 .footer {
     width: 100%;
-    background: #181b1f;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: #0A1128;
+    border-top: 2px solid #2E53E1;
     padding: 1.5rem 2rem;
 }
 
@@ -18,13 +18,13 @@
 .footer-brand {
     display: flex;
     align-items: center;
-    color: #454e5a;
+    color: #aeb6c8;
     gap: 0.4rem;
     font-weight: 600;
 }
 
 .footer-credit {
-    color: #454e5a;
+    color: #aeb6c8;
     font-size: 0.8rem;
     letter-spacing: 0.3px;
     line-height: 1;
@@ -32,7 +32,7 @@
 }
 
 .footer-handle {
-    color: #ffae006c;
+    color: #ffae00b3;
     font-weight: 600;
 }
 

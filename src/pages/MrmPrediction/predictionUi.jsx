@@ -506,8 +506,6 @@ export function SortableGroupTable({
   baseline,
   order,
   onOrderChange,
-  titleClassName,
-  groupTitle,
   interactionsEnabled,
   isLocked = false,
   getRowResultClass = null,
@@ -559,7 +557,6 @@ export function SortableGroupTable({
         showCommunityShare ? 'group-table--community-share' : ''
       } ${isLocked ? 'mrm-group-table--locked' : ''}`.trim()}
     >
-      {groupTitle ? <div className={`group-title ${titleClassName}`}>{groupTitle}</div> : null}
       <div className="group-table-lcq-layout">
         {showCommunityShare ? (
           <div className="mrm-lcq-community-rail" aria-label="Part des pronostiques par rang">
@@ -616,7 +613,6 @@ export function SortableGroupTable({
                       <td className="col-rank">{rank + 1}</td>
                       <td className="col-player">
                         <img src={mcHeadUrl(p?.uuid)} alt="" className="player-head" />
-                        &nbsp; &nbsp;
                         {p?.name || 'TBD'}
                         {showCommunityShare ? (
                           <CommunityShareLabel

@@ -124,7 +124,7 @@ function matchLoser(match, winsNeeded) {
   return left === winner ? right : left
 }
 
-function MrmS11() {
+function MrmS11({ active = true, onReady }) {
   const [mrmData, setMrmData] = useState(null)
   const [lcqPlayers, setLcqPlayers] = useState([])
 
@@ -137,7 +137,8 @@ function MrmS11() {
         applyLcqFromTournament(data, setLcqPlayers)
       })
       .catch((err) => console.error('Erreur chargement données MRM S11', err))
-  }, [])
+      .finally(() => onReady?.(11))
+  }, [onReady])
 
   usePersistentWebSocket(TOURNAMENT_WS_URL, (data) => {
     const hasLcq = Array.isArray(data?.lcq)
@@ -150,7 +151,7 @@ function MrmS11() {
       bracket: data.bracket ?? prev?.bracket,
     }))
     if (hasLcq) applyLcqFromTournament(data, setLcqPlayers)
-  })
+  }, active)
 
   const bracket = mrmData?.bracket
   const round16 = Array.from({ length: 8 }, (_, i) => matchAt(bracket?.round16, i))
@@ -168,76 +169,109 @@ function MrmS11() {
     return new Map(rankedPlayers.map(({ index }, rank) => [index, rank + 1]))
   })
 
+  // Rendu dans l'arbre et au-dessus : le CSS n'en affiche qu'un selon la largeur
+  const podium = (
+    <div className="mrm-podium">
+      <div className="podium-wrapper">
+        <div className="podium-player podium-second">
+          <div className="podium-head">
+            <img src={minecraftHeadUrl(minecraftHeadIdentifier(finalLoser?.id, finalLoser?.name), 64)} className="player-head" alt="" />
+          </div>
+          <div className="podium-name">{finalLoser?.name ?? 'TBD'}</div>
+          <div className="podium-block podium-block-second">
+            <span className="podium-rank">2</span>
+          </div>
+        </div>
+        <div className="podium-player podium-first">
+          <div className="podium-head podium-head-winner">
+            {finalWinner && (
+              <svg className="podium-crown" viewBox="1.5 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
+                <path d="M3 14V6H6V9H9V11H12V12H14V5H17V8H19V9H22V5H24V2H26V5H29V9H31V8H34V5H36V12H39V11H42V9H45V6H48V14H45V18H6V14Z" fill="#F5B91B" />
+                <path d="M3 14H48V18H3Z" fill="#C78313" />
+                <path d="M7 14H41V16H7Z" fill="#FFE58A" />
+                <path d="M10 12H12V14H10ZM23 7H25V9H23ZM36 12H38V14H36Z" fill="#E85D5D" />
+              </svg>
+            )}
+            <img src={minecraftHeadUrl(minecraftHeadIdentifier(finalWinner?.id, finalWinner?.name), 64)} className="player-head" alt="" />
+          </div>
+          <div className="podium-name">{finalWinner?.name ?? 'TBD'}</div>
+          <div className="podium-block podium-block-first">
+            <span className="podium-rank">1</span>
+          </div>
+        </div>
+        <div className="podium-player podium-third">
+          <div className="podium-head">
+            <img src={minecraftHeadUrl(minecraftHeadIdentifier(lowerWinner?.id, lowerWinner?.name), 64)} className="player-head" alt="" />
+          </div>
+          <div className="podium-name">{lowerWinner?.name ?? 'TBD'}</div>
+          <div className="podium-block podium-block-third">
+            <span className="podium-rank">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <div className="mrm-s11 mrm-prediction-content-wrap">
       <div className="container">
-        <div className="container-first">
+        <div className="container-first container-first--bracket-podium">
+          {podium}
           <div className="mrm-playoffs">
-            <h2 className="playoffs-title">ARBRE PRINCIPAL</h2>
-            <div className="main-bracket">
-              <div className="bracket-round bracket-round-16">
-                <div className="round-label">HUITIÈMES</div>
-                <div className="bracket-round-body">
-                  <div className="bracket-column">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                      <div className="bracket-slot" key={i}>
-                        <div className="match">
-                          <BracketSlot player={round16[i]?.[0]} winner={isMatchWinner(round16[i], 0)} loser={isMatchLoser(round16[i], 0)} />
-                          <BracketSlot player={round16[i]?.[1]} winner={isMatchWinner(round16[i], 1)} loser={isMatchLoser(round16[i], 1)} />
+            <div className="main-bracket main-bracket--centered">
+              <div className="bracket-half bracket-half-left">
+                <div className="bracket-round bracket-round-16">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      {round16.slice(0, 4).map((match, i) => (
+                        <div className="bracket-slot" key={i}>
+                          <div className="match">
+                            <BracketSlot player={match?.[0]} winner={isMatchWinner(match, 0)} loser={isMatchLoser(match, 0)} />
+                            <BracketSlot player={match?.[1]} winner={isMatchWinner(match, 1)} loser={isMatchLoser(match, 1)} />
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="bracket-connectors">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div className="bracket-connector-line" key={i} />
-                    ))}
+                      ))}
+                    </div>
+                    <div className="bracket-connectors">
+                      {Array.from({ length: 2 }).map((_, i) => <div className="bracket-connector-line" key={i} />)}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="bracket-round bracket-round-qf">
-                <div className="round-label">QUARTS</div>
-                <div className="bracket-round-body">
-                  <div className="bracket-column">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div className="bracket-slot" key={i}>
-                        <div className="match">
-                          <BracketSlot player={quarterFinal[i]?.[0]} winner={isMatchWinner(quarterFinal[i], 0)} loser={isMatchLoser(quarterFinal[i], 0)} />
-                          <BracketSlot player={quarterFinal[i]?.[1]} winner={isMatchWinner(quarterFinal[i], 1)} loser={isMatchLoser(quarterFinal[i], 1)} />
+                <div className="bracket-round bracket-round-qf">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      {quarterFinal.slice(0, 2).map((match, i) => (
+                        <div className="bracket-slot" key={i}>
+                          <div className="match">
+                            <BracketSlot player={match?.[0]} winner={isMatchWinner(match, 0)} loser={isMatchLoser(match, 0)} />
+                            <BracketSlot player={match?.[1]} winner={isMatchWinner(match, 1)} loser={isMatchLoser(match, 1)} />
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="bracket-connectors">
-                    {Array.from({ length: 2 }).map((_, i) => (
-                      <div className="bracket-connector-line" key={i} />
-                    ))}
+                      ))}
+                    </div>
+                    <div className="bracket-connectors">
+                      <div className="bracket-connector-line" />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="bracket-round bracket-round-sf">
-                <div className="round-label">DEMIS</div>
-                <div className="bracket-round-body">
-                  <div className="bracket-column">
-                    {Array.from({ length: 2 }).map((_, i) => (
-                      <div className="bracket-slot" key={i}>
+                <div className="bracket-round bracket-round-sf">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      <div className="bracket-slot">
                         <div className="match">
-                          <BracketSlot player={semiFinal[i]?.[0]} winner={isMatchWinner(semiFinal[i], 0)} loser={isMatchLoser(semiFinal[i], 0)} />
-                          <BracketSlot player={semiFinal[i]?.[1]} winner={isMatchWinner(semiFinal[i], 1)} loser={isMatchLoser(semiFinal[i], 1)} />
+                          <BracketSlot player={semiFinal[0]?.[0]} winner={isMatchWinner(semiFinal[0], 0)} loser={isMatchLoser(semiFinal[0], 0)} />
+                          <BracketSlot player={semiFinal[0]?.[1]} winner={isMatchWinner(semiFinal[0], 1)} loser={isMatchLoser(semiFinal[0], 1)} />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                  <div className="bracket-connectors">
-                    <div className="bracket-connector-line" />
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="bracket-round bracket-round-final">
-                <div className="round-label round-label-finale round-label-highlight">FINALE</div>
+                {podium}
                 <div className="bracket-round-body">
                   <div className="bracket-column">
                     <div className="bracket-slot">
@@ -249,55 +283,65 @@ function MrmS11() {
                   </div>
                 </div>
                 <div className="bracket-third-place">
-                  <svg className="third-place-connector" width="2" height="32" viewBox="0 0 2 32" aria-hidden="true">
-                    <line x1="1" y1="0" x2="1" y2="32" stroke="#3a3a3a" strokeWidth="2" strokeDasharray="5 3" />
+                  <svg className="third-place-connector" width="308" height="72" viewBox="0 0 308 72" aria-hidden="true">
+                    <path d="M 0 7 L 0 71 L 90 71" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
+                    <path d="M 308 7 L 308 71 L 218 71" pathLength="157" strokeWidth="3" strokeDasharray="5 3" fill="none" />
                   </svg>
                   <div className="match match-third-place">
                     <BracketSlot player={lowerMatch[0]} winner={isMatchWinner(lowerMatch, 0)} loser={isMatchLoser(lowerMatch, 0)} />
                     <BracketSlot player={lowerMatch[1]} winner={isMatchWinner(lowerMatch, 1)} loser={isMatchLoser(lowerMatch, 1)} />
                   </div>
-                  <div className="round-label round-label-third">PETITE FINALE</div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div className="mrm-podium">
-            <h2 className="podium-title">PODIUM</h2>
-            <div className="podium-wrapper">
-              <div className="podium-player podium-second">
-                <div className="podium-head">
-                  <img src={minecraftHeadUrl(minecraftHeadIdentifier(finalLoser?.id, finalLoser?.name), 64)} className="player-head" alt="" />
+              <div className="bracket-half bracket-half-right">
+                <div className="bracket-round bracket-round-sf">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      <div className="bracket-slot">
+                        <div className="match">
+                          <BracketSlot player={semiFinal[1]?.[0]} winner={isMatchWinner(semiFinal[1], 0)} loser={isMatchLoser(semiFinal[1], 0)} />
+                          <BracketSlot player={semiFinal[1]?.[1]} winner={isMatchWinner(semiFinal[1], 1)} loser={isMatchLoser(semiFinal[1], 1)} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="podium-name">{finalLoser?.name ?? 'TBD'}</div>
-                <div className="podium-block podium-block-second">
-                  <span className="podium-rank">2</span>
+
+                <div className="bracket-round bracket-round-qf">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      {quarterFinal.slice(2).map((match, i) => (
+                        <div className="bracket-slot" key={i}>
+                          <div className="match">
+                            <BracketSlot player={match?.[0]} winner={isMatchWinner(match, 0)} loser={isMatchLoser(match, 0)} />
+                            <BracketSlot player={match?.[1]} winner={isMatchWinner(match, 1)} loser={isMatchLoser(match, 1)} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bracket-connectors">
+                      <div className="bracket-connector-line" />
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="podium-player podium-first">
-                <div className="podium-head podium-head-winner">
-                  {finalWinner && (
-                    <svg className="podium-crown" viewBox="1.5 0 48 20" role="img" aria-label="Couronne du champion" shapeRendering="crispEdges">
-                      <path d="M3 14V6H6V9H9V11H12V12H14V5H17V8H19V9H22V5H24V2H26V5H29V9H31V8H34V5H36V12H39V11H42V9H45V6H48V14H45V18H6V14Z" fill="#F5B91B" />
-                      <path d="M3 14H48V18H3Z" fill="#C78313" />
-                      <path d="M7 14H41V16H7Z" fill="#FFE58A" />
-                      <path d="M10 12H12V14H10ZM23 7H25V9H23ZM36 12H38V14H36Z" fill="#E85D5D" />
-                    </svg>
-                  )}
-                  <img src={minecraftHeadUrl(minecraftHeadIdentifier(finalWinner?.id, finalWinner?.name), 64)} className="player-head" alt="" />
-                </div>
-                <div className="podium-name">{finalWinner?.name ?? 'TBD'}</div>
-                <div className="podium-block podium-block-first">
-                  <span className="podium-rank">1</span>
-                </div>
-              </div>
-              <div className="podium-player podium-third">
-                <div className="podium-head">
-                  <img src={minecraftHeadUrl(minecraftHeadIdentifier(lowerWinner?.id, lowerWinner?.name), 64)} className="player-head" alt="" />
-                </div>
-                <div className="podium-name">{lowerWinner?.name ?? 'TBD'}</div>
-                <div className="podium-block podium-block-third">
-                  <span className="podium-rank">3</span>
+
+                <div className="bracket-round bracket-round-16">
+                  <div className="bracket-round-body">
+                    <div className="bracket-column">
+                      {round16.slice(4).map((match, i) => (
+                        <div className="bracket-slot" key={i}>
+                          <div className="match">
+                            <BracketSlot player={match?.[0]} winner={isMatchWinner(match, 0)} loser={isMatchLoser(match, 0)} />
+                            <BracketSlot player={match?.[1]} winner={isMatchWinner(match, 1)} loser={isMatchLoser(match, 1)} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bracket-connectors">
+                      {Array.from({ length: 2 }).map((_, i) => <div className="bracket-connector-line" key={i} />)}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -308,30 +352,27 @@ function MrmS11() {
           <div className="mrm-groups">
             <h2 className="playoffs-title">LAST CHANCE QUALIFIER</h2>
             <div className="group-table group-table-lcq">
-              <div className="group-title">&nbsp;</div>
               <div className="group-table-scroll">
-                <table>
+                <table className="lcq-table">
                   <thead>
                     <tr>
-                      <th className="col-rank">#</th>
-                      <th className="col-player">Runner</th>
-                      {Array.from({ length: LCQ_SEED_COUNT }, (_, i) => <th key={i}>S{i + 1}</th>)}
-                      <th>Total</th>
+                      <th className="col-rank" scope="col">#</th>
+                      <th className="col-player" scope="col">Runner</th>
+                      {Array.from({ length: LCQ_SEED_COUNT }, (_, i) => <th key={i} scope="col">S{i + 1}</th>)}
+                      <th scope="col">Total</th>
                     </tr>
                   </thead>
                   <tbody>
                     {lcqPlayers.map((player, i) => (
                       <tr key={player.uuid || player.name || i} className={i < LCQ_QUALIFY ? 'row-qualify' : ''}>
-                        <td className="col-rank">{i + 1}</td>
-                        <td className="col-player">
+                        <td className="col-rank" data-label="#">{i + 1}</td>
+                        <td className="col-player" data-label="Runner">
                           <img
                             src={minecraftHeadUrl(minecraftHeadIdentifier(player.uuid, player.name), 64)}
                             className="player-head"
                             alt=""
                           />
-                          &nbsp;
-                          &nbsp;
-                          {player.name}
+                          <span className="lcq-player-name">{player.name}</span>
                         </td>
                         {Array.from({ length: LCQ_SEED_COUNT }, (_, seed) => {
                           const seedRank = lcqSeedRankings[seed].get(i)
@@ -343,6 +384,7 @@ function MrmS11() {
                             <td
                               key={seed}
                               className={placeClass || undefined}
+                              data-label={`S${seed + 1}`}
                               title={isDropped ? 'Pire seed ignorée' : undefined}
                             >
                               <span className={isDropped ? 'is-dropped' : undefined}>
@@ -351,7 +393,7 @@ function MrmS11() {
                             </td>
                           )
                         })}
-                        <td className="col-pts">{formatLcqDelta(player.total)}</td>
+                        <td className="col-pts" data-label="Total">{formatLcqDelta(player.total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -361,9 +403,8 @@ function MrmS11() {
           </div>
         </div>
 
-        <div className="section-divider" />
-
         <div className="container-third">
+          <h2 className="playoffs-title rules-section-title">EXPLICATION DU FORMAT</h2>
           <div className="rules-panel">
             <div className="rules-panel-header">QUALIFICATION</div>
             <div className="rules-panel-body">

@@ -1,37 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import '../LeaderboardRsg/LeaderboardRsg.css'
 import { minecraftHeadUrl } from '../../utils/minecraftHead'
-import { getAdjacentLeaderboardPath, getLeaderboardCategory } from '../leaderboardCategories'
-
-function parseCSVLine(line) {
-    const result = []
-    let current = ''
-    let inQuotes = false
-
-    for (let index = 0; index < line.length; index++) {
-        const character = line[index]
-        const nextCharacter = line[index + 1]
-
-        if (character === '"') {
-            if (inQuotes && nextCharacter === '"') {
-                current += '"'
-                index++
-            } else {
-                inQuotes = !inQuotes
-            }
-        } else if (character === ',' && !inQuotes) {
-            result.push(current)
-            current = ''
-        } else {
-            current += character
-        }
-    }
-
-    result.push(current)
-    return result.map((value) => value.trim())
-}
+import LeaderboardCategoryTabs from '../LeaderboardCategoryTabs'
+import { getLeaderboardCategory } from '../leaderboardCategories'
+import { getCachedLeaderboardData } from '../../utils/leaderboardCache'
+import { parseCSVLine } from '../../utils/csv'
 
 function parseCSV(csv) {
     const lines = csv.trim().split(/\r?\n/)
@@ -52,7 +27,6 @@ function parseCSV(csv) {
 
 function LeaderboardSheet() {
     const { sheetName } = useParams()
-    const navigate = useNavigate()
     const leaderboard = getLeaderboardCategory(sheetName)
     const [players, setPlayers] = useState([])
     const [loading, setLoading] = useState(true)
@@ -62,79 +36,73 @@ function LeaderboardSheet() {
     useEffect(() => {
         if (!leaderboard) return undefined
 
-        const controller = new AbortController()
+        let active = true
         const fetchLeaderboard = async () => {
             try {
-            setLoading(true)
-            setError(null)
-            setPlayers([])
-            const url = `https://docs.google.com/spreadsheets/d/${leaderboard.spreadsheetId}/gviz/tq?tqx=out:csv&gid=${leaderboard.gid}`
-            const response = await axios.get(url, { signal: controller.signal })
-            setPlayers(parseCSV(response.data))
+                setLoading(true)
+                setError(null)
+                setPlayers([])
+                const rows = await getCachedLeaderboardData(`src:${leaderboard.slug}`, async () => {
+                    const url = `https://docs.google.com/spreadsheets/d/${leaderboard.spreadsheetId}/gviz/tq?tqx=out:csv&gid=${leaderboard.gid}`
+                    const response = await axios.get(url)
+                    return parseCSV(response.data)
+                })
+                if (active) setPlayers(rows)
             } catch (fetchError) {
-                if (!axios.isCancel(fetchError)) {
+                if (active) {
                     console.error('Erreur de récupération du classement :', fetchError)
                     setError('Erreur de récupération du classement')
                 }
             } finally {
-                if (!controller.signal.aborted) setLoading(false)
+                if (active) setLoading(false)
             }
         }
 
         void fetchLeaderboard()
-        return () => controller.abort()
+        return () => {
+            active = false
+        }
     }, [leaderboard])
 
     const filteredPlayers = useMemo(
         () => players.filter((player) => player.pseudo.toLowerCase().includes(searchTerm.toLowerCase())),
         [players, searchTerm],
     )
-    const previousLeaderboardPath = getAdjacentLeaderboardPath(sheetName, -1)
-    const nextLeaderboardPath = getAdjacentLeaderboardPath(sheetName, 1)
-
     if (!leaderboard) return <Navigate to="/leaderboard/1-16" replace />
 
     return (
         <div className="leaderboard-rsg">
             <div className="leaderboard-container">
                 <div className="leaderboard-header">
-                    <div className="rsg-title-row">
-                        <button
-                            className="season-arrow"
-                            onClick={() => previousLeaderboardPath && navigate(previousLeaderboardPath)}
-                            disabled={!previousLeaderboardPath}
-                            aria-label="Catégorie précédente"
-                        >&lt;</button>
-                        <h1>{leaderboard.title}</h1>
-                        <button
-                            className="season-arrow"
-                            onClick={() => nextLeaderboardPath && navigate(nextLeaderboardPath)}
-                            disabled={!nextLeaderboardPath}
-                            aria-label="Catégorie suivante"
-                        >&gt;</button>
-                    </div>
-                    <span className="info">{leaderboard.description}</span>
+                    <h1>
+                        <img className="leaderboard-title-logo" src="/src.png" alt="" />
+                        CLASSEMENT SRC
+                    </h1>
+                    <p className="leaderboard-subtitle">{leaderboard.description}</p>
                 </div>
 
-                <div className="section-divider" />
+                <LeaderboardCategoryTabs activeSlug={sheetName} />
 
+                <div className="search-container">
+                    <div className="search-wrapper">
+                        <svg className="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input
+                            type="text"
+                            placeholder="Rechercher un runner..."
+                            value={searchTerm}
+                            onChange={(event) => setSearchTerm(event.target.value)}
+                            className="search-input"
+                        />
+                    </div>
+                </div>
                 {loading && <div className="loading">Chargement du classement...</div>}
                 {error && <div className="error">{error}</div>}
 
                 {!loading && !error && (
                     <>
-                        <div className="search-container">
-                            <div className="search-wrapper">
-                                <input
-                                    type="text"
-                                    placeholder="Rechercher un runner..."
-                                    value={searchTerm}
-                                    onChange={(event) => setSearchTerm(event.target.value)}
-                                    className="search-input"
-                                />
-                            </div>
-                        </div>
-
                         <div className="leaderboard-list">
                             <table className="leaderboard-table">
                                 <thead>
@@ -147,7 +115,7 @@ function LeaderboardSheet() {
                                 <tbody>
                                     {filteredPlayers.map((player, index) => (
                                         <tr className="rank-row" key={`${player.pseudo}-${player.classement}`} style={{ animationDelay: `${index * 30}ms` }}>
-                                            <td className="rank"><span className={`rank-number rank-${player.classement}`}>{player.classement}</span></td>
+                                            <td className="rank"><span className="rank-number">{player.classement}</span></td>
                                             <td className="player-name">
                                                 <span className="player-name-inner">
                                                     <img src={minecraftHeadUrl(player.uuid || player.pseudo, 24)} alt={player.pseudo} className="player-head" />
