@@ -297,7 +297,7 @@ function MrmS12({ onReady }) {
               </div>
               <div className="rules-row">
                 <i className="bi bi-stopwatch rules-icon" />
-                <span>Dans un format de <span className="rules-highlight">8 seeds</span>, le <span className="rules-highlight">delta</span> du temps final de chacun sera accumulé à partir du premier à terminer la seed, avec un délai maximum de <span className="rules-highlight">5 minutes</span> pour compléter la seed. Une fois les 8 seeds jouées, la <span className="rules-highlight">pire seed</span> de chaque runner est retirée du total</span>
+                <span>Dans un format de <span className="rules-highlight">8 seeds</span>, le <span className="rules-highlight">delta</span> du temps final de chacun sera accumulé à partir du premier à terminer la seed, avec un délai maximum de <span className="rules-highlight">5 minutes</span> pour compléter la seed.</span>
               </div>
               <div className="rules-row">
                 <i className="bi bi-people-fill rules-icon" />
@@ -315,7 +315,7 @@ function MrmS12({ onReady }) {
               </div>
               <div className="rules-row">
                 <i className="bi bi-trophy-fill rules-icon" />
-                <span>L'arbre est <span className="rules-highlight">à élimination directe</span>, il n'y a pas de lower bracket. Tous les matchs jusqu'aux quarts se joueront en <span className="rules-highlight">BO3</span>. Les demi-finales et la petite finale se dérouleront eux en <span className="rules-highlight">BO5</span> tandis que la grande finale se jouera en <span className="rules-highlight">BO7</span></span>
+                <span>L'arbre est <span className="rules-highlight">à élimination directe</span>, il n'y a pas de lower bracket. Tous les matchs jusqu'aux quarts se joueront en <span className="rules-highlight">BO3</span>. Les demi-finales et la petite finale se dérouleront eux en <span className="rules-highlight">BO5</span> tandis que la grande finale se jouera elle en <span className="rules-highlight">BO7.</span></span>
               </div>
             </div>
           </div>

@@ -18,9 +18,9 @@ const archivePreviews = [
 ]
 
 const rankingCards = [
-  { id: 'rsg', title: '1.16 ANY% RSG', href: '/leaderboard/1-16', scoreLabel: 'TEMPS' },
-  { id: 'ranked', title: 'RANKED', href: '/leaderboard/ranked', scoreLabel: 'ELO' },
-  { id: 'draftout', title: 'DRAFTOUT', href: '/leaderboard/draftout', scoreLabel: 'ELO' },
+  { id: 'rsg', title: 'ANY%', logo: '/src.png', href: '/leaderboard/1-16', scoreLabel: 'TEMPS' },
+  { id: 'ranked', title: 'RANKED', logo: '/ranked.png', href: '/leaderboard/ranked', scoreLabel: 'ELO' },
+  { id: 'draftout', title: 'DRAFTOUT', logo: '/draftout.png', href: '/leaderboard/draftout', scoreLabel: 'ELO' },
 ]
 
 async function fetchRsgPreview() {
@@ -68,11 +68,14 @@ function ExternalLinkIcon() {
 }
 
 /** `ranking` est absent tant que le chargement est en cours. */
-function RankingPreview({ title, href, scoreLabel, ranking }) {
+function RankingPreview({ title, logo, href, scoreLabel, ranking }) {
   return (
     <div className="home-ranking-item">
       <article className="home-ranking-card">
-        <h3 className="home-ranking-title">{title}</h3>
+        <h3 className="home-ranking-title">
+          <img className="home-ranking-logo" src={logo} alt="" />
+          {title}
+        </h3>
         <table className="home-ranking-table">
           <thead>
             <tr>
@@ -217,6 +220,7 @@ function Home() {
             <RankingPreview
               key={card.id}
               title={card.title}
+              logo={card.logo}
               href={card.href}
               scoreLabel={card.scoreLabel}
               ranking={rankings[card.id]}

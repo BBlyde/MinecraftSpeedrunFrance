@@ -156,10 +156,13 @@
 .row-stats-tooltip.rst-ranked {
   position: fixed;
   z-index: 1000;
-  min-width: 210px;
-  max-width: 270px;
+  min-width: 220px;
+  max-width: 320px;
   padding: 10px 14px;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
   font-size: 0.82rem;
+  font-weight: 400;
   line-height: 1.4;
   pointer-events: none;
 }
@@ -172,6 +175,7 @@
   margin-bottom: 8px;
   padding-bottom: 5px;
   color: #ffffff;
+  font-family: 'Poppins', sans-serif;
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -181,7 +185,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .row-stats-tooltip.rst-ranked .rst-rank {
@@ -204,14 +208,20 @@
 }
 
 .row-stats-tooltip.rst-ranked .rst-label {
+  font-family: 'Poppins', sans-serif;
   font-size: 0.78rem;
+  font-weight: 400;
   white-space: nowrap;
 }
 
 .row-stats-tooltip.rst-ranked .rst-value {
   color: #ffffff;
   font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .row-stats-tooltip.rst-ranked .rst-win {
@@ -225,8 +235,8 @@
 .row-stats-tooltip.rst-ranked .rst-matches {
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 400;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .row-stats-tooltip.rst-ranked .rst-loading {

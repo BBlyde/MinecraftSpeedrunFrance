@@ -209,7 +209,10 @@ const LeaderboardRanked = () => {
    */
   const formatEndDate = (endTimestamp) => {
     if (!endTimestamp) return ''
-    return new Date(endTimestamp * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    const endDate = new Date(endTimestamp * 1000)
+    const date = endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    const time = endDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    return `${date} ${time}`
   }
 
   useEffect(() => {

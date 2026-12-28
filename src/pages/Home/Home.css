@@ -225,12 +225,25 @@
 }
 
 .home-ranking-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   min-height: 1.6rem;
   margin: 0 0 0.5rem;
-  color: #fff;
-  font-size: clamp(1rem, 1.7vw, 1.45rem);
+  color: #f4f6fc;
+  font-size: clamp(1.8rem, 4vw, 3rem);
   font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
   text-align: center;
+}
+
+.home-ranking-logo {
+  width: clamp(2rem, 4vw, 2.8rem);
+  height: clamp(2rem, 4vw, 2.8rem);
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .home-ranking-table {
@@ -257,8 +270,9 @@
 
 .home-ranking-table th:last-child,
 .home-ranking-table td:last-child {
-  width: 5rem;
+  width: 7rem;
   text-align: right;
+  white-space: nowrap;
 }
 
 .home-ranking-table td {
@@ -273,6 +287,16 @@
 .home-ranking-table td:first-child,
 .home-ranking-table td:last-child {
   color: #8ba4ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+}
+
+.home-ranking-table td:first-child {
+  font-size: 0.95rem;
+}
+
+.home-ranking-table td:last-child {
+  font-size: 1rem;
 }
 
 .home-ranking-loading {
@@ -289,6 +313,10 @@
 }
 
 .home-ranking-player > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: 'Poppins', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
@@ -427,10 +455,6 @@
   .home-rankings-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
-  }
-
-  .home-ranking-title {
-    font-size: 1.2rem;
   }
 
   .home-archives-grid {
