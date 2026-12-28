@@ -74,26 +74,23 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(112, 143, 255, 0.65);
-  border-radius: 4px;
-  background: linear-gradient(145deg, rgba(75, 106, 255, 0.28), rgba(49, 89, 232, 0.12));
+  border: none;
+  border-radius: 0;
+  background: none;
   color: #a8baff;
-  box-shadow: inset 0 0 8px rgba(112, 143, 255, 0.12), 0 0 8px rgba(49, 89, 232, 0.14);
   cursor: help;
   line-height: 0;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .leaderboard-ranked .lcq-qualified-badge:hover .lcq-qualified-icon {
-  border-color: rgba(139, 164, 255, 0.95);
-  background: linear-gradient(145deg, rgba(94, 123, 255, 0.42), rgba(49, 89, 232, 0.24));
   color: #ffffff;
 }
 
 .leaderboard-ranked .lcq-qualified-icon svg {
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -193,12 +190,10 @@
   font-weight: 700;
 }
 
-.row-stats-tooltip.rst-ranked .rst-head {
-  width: 28px;
-  height: 28px;
+.row-stats-tooltip.rst-ranked .rst-flag {
+  width: 24px;
+  height: 18px;
   flex-shrink: 0;
-  border-radius: 3px;
-  image-rendering: pixelated;
 }
 
 .row-stats-tooltip.rst-ranked .rst-grid {
@@ -250,7 +245,6 @@
     padding: 1rem 1.25rem;
   }
 
-  .leaderboard-ranked .player-name-inner img,
   .leaderboard-ranked .rank-badge-img {
     display: none;
   }

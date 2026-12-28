@@ -95,11 +95,22 @@ a:active {
 }
 
 .player-username {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
   flex: 1;
+}
+
+.lcq-player-name,
+.mrm-prediction-group-player-name {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .no-data {

@@ -360,9 +360,9 @@
 
 .leaderboard-rsg .leaderboard-table tbody td.player-name {
   font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  font-size: 0.95rem;
-  color: #d8deed;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #ffffff;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

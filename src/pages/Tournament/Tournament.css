@@ -171,9 +171,9 @@
 }
 
 .tournament-card .leaderboard-table tbody td.player-name {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.95rem;
-    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: #d8deed;
 }
 

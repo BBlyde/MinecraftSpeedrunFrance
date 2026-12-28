@@ -338,13 +338,11 @@ const LeaderboardRanked = () => {
                           </td>
                           <td className="player-name">
                             <span className="player-name-inner">
-                              {player.country && (
-                                <img
-                                  src={countryToFlag(player.country)}
-                                  alt={player.country}
-                                  style={{ width: '20px', height: '15px' }}
-                                />
-                              )}
+                              <img
+                                src={minecraftHeadUrl(player.username, 24)}
+                                alt=""
+                                className="player-head"
+                              />
                               <span className="player-username">{player.username}</span>
                             </span>
                           </td>
@@ -408,11 +406,13 @@ const LeaderboardRanked = () => {
               <span className="rst-rank">#{hoveredPlayer.stats?.eloRank ?? hoveredPlayer.placement}</span>
               {hoveredPlayer.username}
             </div>
-            <img
-              src={minecraftHeadUrl(hoveredPlayer.username, 64)}
-              alt={hoveredPlayer.username}
-              className="rst-head"
-            />
+            {hoveredPlayer.country && (
+              <img
+                src={countryToFlag(hoveredPlayer.country)}
+                alt={hoveredPlayer.country}
+                className="rst-flag"
+              />
+            )}
           </div>
           {!hoveredPlayer.stats ? (
             <div className="rst-loading">Chargement...</div>

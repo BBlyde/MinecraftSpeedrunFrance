@@ -255,13 +255,24 @@
   width: 3.8rem;
 }
 
+.home-ranking-table th:last-child,
+.home-ranking-table td:last-child {
+  width: 5rem;
+  text-align: right;
+}
+
 .home-ranking-table td {
   height: 2.75rem;
   padding: 0.45rem 0.75rem;
   border-top: 2px solid rgba(75, 105, 202, 0.55);
-  color: #f4f6fc;
+  color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.home-ranking-table td:first-child,
+.home-ranking-table td:last-child {
+  color: #8ba4ff;
 }
 
 .home-ranking-loading {
@@ -275,6 +286,13 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.home-ranking-player > span:last-child {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .home-ranking-head {

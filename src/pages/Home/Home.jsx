@@ -18,9 +18,9 @@ const archivePreviews = [
 ]
 
 const rankingCards = [
-  { id: 'rsg', title: '1.16 ANY% RSG', href: '/leaderboard/1-16' },
-  { id: 'ranked', title: 'RANKED', href: '/leaderboard/ranked' },
-  { id: 'draftout', title: 'DRAFTOUT', href: '/leaderboard/draftout' },
+  { id: 'rsg', title: '1.16 ANY% RSG', href: '/leaderboard/1-16', scoreLabel: 'TEMPS' },
+  { id: 'ranked', title: 'RANKED', href: '/leaderboard/ranked', scoreLabel: 'ELO' },
+  { id: 'draftout', title: 'DRAFTOUT', href: '/leaderboard/draftout', scoreLabel: 'ELO' },
 ]
 
 async function fetchRsgPreview() {
@@ -30,6 +30,7 @@ async function fetchRsgPreview() {
       rank: Number(player.classement),
       username: player.runner,
       headName: player.pseudomc || player.runner,
+      score: player.temps,
     }))
     .filter((player) => player.username && Number.isFinite(player.rank))
     .sort((a, b) => a.rank - b.rank)
@@ -39,7 +40,7 @@ async function fetchRsgPreview() {
 async function fetchRankedPreview() {
   const response = await axios.get(`https://back.mcsr-game.com/leaderboard?season=${CURRENT_RANKED_SEASON}`)
   return response.data
-    .map((player) => ({ rank: Number(player.placement), username: player.username }))
+    .map((player) => ({ rank: Number(player.placement), username: player.username, score: player.elo }))
     .filter((player) => player.username && Number.isFinite(player.rank))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 5)
@@ -49,7 +50,7 @@ async function fetchDraftoutPreview() {
   const response = await axios.get(`/api/draftout/stats?era=${CURRENT_DRAFTOUT_ERA}`)
   return response.data.rows
     .slice(0, 5)
-    .map((player) => ({ rank: Number(player.rank), username: player.username }))
+    .map((player) => ({ rank: Number(player.rank), username: player.username, score: player.elo }))
 }
 
 const previewLoaders = {
@@ -67,7 +68,7 @@ function ExternalLinkIcon() {
 }
 
 /** `ranking` est absent tant que le chargement est en cours. */
-function RankingPreview({ title, href, ranking }) {
+function RankingPreview({ title, href, scoreLabel, ranking }) {
   return (
     <div className="home-ranking-item">
       <article className="home-ranking-card">
@@ -77,6 +78,7 @@ function RankingPreview({ title, href, ranking }) {
             <tr>
               <th scope="col">#</th>
               <th scope="col">RUNNER</th>
+              <th scope="col">{scoreLabel}</th>
             </tr>
           </thead>
           <tbody>
@@ -99,6 +101,7 @@ function RankingPreview({ title, href, ranking }) {
                       <span className="home-ranking-loading">Chargement…</span>
                     )}
                   </td>
+                  <td>{player ? (player.score ?? '-') : null}</td>
                 </tr>
               )
             })}
@@ -211,7 +214,13 @@ function Home() {
         <h2 className="home-overview-heading" id="home-rankings-heading">CLASSEMENTS</h2>
         <div className="home-rankings-grid">
           {rankingCards.map((card) => (
-            <RankingPreview key={card.id} title={card.title} href={card.href} ranking={rankings[card.id]} />
+            <RankingPreview
+              key={card.id}
+              title={card.title}
+              href={card.href}
+              scoreLabel={card.scoreLabel}
+              ranking={rankings[card.id]}
+            />
           ))}
         </div>
       </section>

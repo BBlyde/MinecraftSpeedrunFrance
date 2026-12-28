@@ -311,11 +311,11 @@ function MrmS12({ onReady }) {
             <div className="rules-panel-body">
               <div className="rules-row">
                 <i className="bi bi-intersect rules-icon" />
-                <span>La phase de l'arbre se déroulera le <span className="rules-highlight">31 janvier et 01-02 février 2027</span> à partir de <span className="rules-highlight">13h</span> à la suite des playoffs internationaux, afin de permettre à chacun de pouvoir suivre les deux tournois</span>
+                <span>La phase de l'arbre se déroulera le <span className="rules-highlight">31 janvier puis le 6 et 7 février 2027</span> à partir de <span className="rules-highlight">13h</span> à la suite des playoffs internationaux, afin de permettre à chacun de pouvoir suivre les deux tournois</span>
               </div>
               <div className="rules-row">
                 <i className="bi bi-trophy-fill rules-icon" />
-                <span>L'arbre est <span className="rules-highlight">à élimination directe</span>, il n'y a pas de lower bracket. Tous les matchs jusqu'aux quarts se joueront en <span className="rules-highlight">BO3</span>. Les demi-finales, petite finale et grande finale se dérouleront eux en <span className="rules-highlight">BO5</span></span>
+                <span>L'arbre est <span className="rules-highlight">à élimination directe</span>, il n'y a pas de lower bracket. Tous les matchs jusqu'aux quarts se joueront en <span className="rules-highlight">BO3</span>. Les demi-finales et la petite finale se dérouleront eux en <span className="rules-highlight">BO5</span> tandis que la grande finale se jouera en <span className="rules-highlight">BO7</span></span>
               </div>
             </div>
           </div>
